@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RASHEL SHOP BD | Admin Panel</title>
+<style>
+:root{--navy:#17112f;--blue:#8b5cf6;--bg:#090714;--line:#30264d;--text:#f4f0ff;--muted:#b5accd;--danger:#e34b73}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 8% -5%,rgba(139,92,246,.18),transparent 60%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Inter",system-ui,sans-serif}
+header{background:linear-gradient(120deg,#211342,#6d28d9,#a21caf);color:#fff;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+header h1{font-size:20px;margin:0}header small{opacity:.85}.wrap{max-width:1100px;margin:22px auto;padding:0 14px}
+.card{background:linear-gradient(155deg,#17122b,#21183b);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 10px 30px #0005}
+h2{font-size:18px;margin:0 0 14px}.muted{color:var(--muted);font-size:13px}
+input,textarea,select{width:100%;padding:11px 12px;border:1px solid #493b68;border-radius:9px;font:inherit;background:#100c20;color:var(--text)}
+textarea{min-height:90px;resize:vertical}label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+button{border:0;border-radius:9px;padding:10px 15px;font:inherit;font-weight:650;cursor:pointer;background:var(--blue);color:#fff}
+button.secondary{background:#30234c;color:#eee7ff}button.danger{background:var(--danger)}button:disabled{opacity:.5;cursor:not-allowed}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tab.active{background:linear-gradient(120deg,#7c3aed,#c026d3);color:white}
+.hidden{display:none!important}.notice{padding:11px 13px;border-radius:9px;background:#292044;color:#e9ddff;margin:10px 0;font-size:14px}
+.error{background:#4a1d31;color:#ffd7e3}.success{background:#123b32;color:#b7f7d7}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}th{color:var(--muted);font-weight:650}td{color:var(--text)}
+.thumb{width:54px;height:48px;object-fit:cover;border-radius:7px;background:#eef2f7}.row-actions{display:flex;gap:6px;flex-wrap:wrap}.row-actions button{padding:7px 10px;font-size:12px}
+.stat{font-size:26px;font-weight:750;color:#e9ddff}.topline{display:flex;justify-content:space-between;align-items:center;gap:10px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.wrap{margin:14px auto}.card{padding:14px}header{align-items:flex-start;flex-direction:column}table{font-size:12px}th,td{padding:7px}.hide-mobile{display:none}}
+
+/* Sidebar layout */
+body{font-family:Inter,system-ui,sans-serif}
+header{position:sticky;top:0;z-index:20;min-height:74px}
+header .brand-area{display:flex;align-items:center;gap:12px;min-width:0}
+header .brand-area img{width:44px;height:44px;object-fit:contain;border-radius:9px;background:#fff;padding:3px}
+#app{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;max-width:1400px;margin:18px auto;padding:0 14px}
+#app>#globalMsg,#app>#notificationPanel{grid-column:1/-1}
+#sideNav{display:flex;flex-direction:column;gap:7px;align-self:start;position:sticky;top:92px;background:#151027;border:1px solid var(--line);border-radius:16px;padding:12px}
+#sideNav .tab{text-align:left;width:100%;background:transparent;color:#d9d0ee;padding:12px 13px}
+#sideNav .tab.active{background:linear-gradient(120deg,#7c3aed,#c026d3);color:white}
+#pageContent{min-width:0}
+.tabpage{min-width:0}
+.ad-slot{margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:#100c20}
+.ad-slot textarea{min-height:130px;font-family:ui-monospace,monospace}
+@media(max-width:760px){#app{grid-template-columns:1fr}#sideNav{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#sideNav .tab{text-align:left;padding:10px;font-size:13px}#pageContent{min-width:0}}
+@media(max-width:420px){#sideNav{grid-template-columns:1fr 1fr}header{padding:14px}}
+
+/* Requested navigation colors, larger labels, transitions and previews */
+#sideNav .nav-content{background:#0e7490;color:#fff;--nav-active:#0e7490}
+#sideNav .nav-users{background:#c2410c;color:#fff;--nav-active:#c2410c}
+#sideNav .nav-history{background:#6d28d9;color:#fff;--nav-active:#6d28d9}
+#sideNav .nav-social{background:#15803d;color:#fff;--nav-active:#15803d}
+#sideNav .nav-ads{background:#be185d;color:#fff;--nav-active:#be185d}
+#sideNav .nav-orders{background:#b45309;color:#fff;--nav-active:#b45309}
+#sideNav .nav-form{background:#0e7490;color:#fff;--nav-active:#0e7490}
+#sideNav .nav-chats{background:#0369a1;color:#fff;--nav-active:#0369a1}
+#sideNav .nav-products{background:#7c3aed;color:#fff;--nav-active:#7c3aed}
+#sideNav .nav-newpost{background:#0f766e;color:#fff;--nav-active:#0f766e}
+#sideNav .nav-settings{background:#475569;color:#fff;--nav-active:#475569}
+#sideNav .nav-dashboard{background:#1d4ed8;color:#fff;--nav-active:#1d4ed8}
+.header-actions{display:flex;align-items:center;gap:9px}.notify-button{background:#0f766e;display:flex;align-items:center;gap:8px}.notify-button span{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:20px;background:#fff;color:#0f766e;font-size:12px}
+#sideNav .tab{font-size:15px;font-weight:750;min-height:48px;border-radius:11px;border:1px solid #ffffff20;box-shadow:0 3px 10px #0003;transition:transform .15s,filter .15s}
+#sideNav .tab:hover{transform:translateX(2px);filter:brightness(1.12)}
+#sideNav .nav-notifications{background:#a16207;color:#fff;--nav-active:#a16207}#sideNav .nav-dashboard{background:#1d4ed8;color:#fff}#sideNav .nav-settings{background:#475569;color:#fff}#sideNav .nav-newpost{background:#0f766e;color:#fff}#sideNav .nav-products{background:#7c3aed;color:#fff}#sideNav .nav-chats{background:#0369a1;color:#fff}#sideNav .nav-orders{background:#b45309;color:#fff}#sideNav .nav-form{background:#0e7490;color:#fff}#sideNav .nav-ads{background:#be185d;color:#fff}#sideNav .nav-social{background:#15803d;color:#fff}#sideNav .nav-history{background:#6d28d9;color:#fff}#sideNav .nav-users{background:#c2410c;color:#fff}#sideNav .nav-content{background:#0e7490;color:#fff}
+#sideNav .tab.active{background:var(--nav-active)!important;outline:3px solid #fff;outline-offset:1px;filter:brightness(1.14)}
+#sideNav .nav-notifications{--nav-active:#a16207}#sideNav .nav-dashboard{--nav-active:#1d4ed8}#sideNav .nav-settings{--nav-active:#475569}#sideNav .nav-newpost{--nav-active:#0f766e}#sideNav .nav-products{--nav-active:#7c3aed}#sideNav .nav-chats{--nav-active:#0369a1}#sideNav .nav-orders{--nav-active:#b45309}#sideNav .nav-form{--nav-active:#0e7490}#sideNav .nav-ads{--nav-active:#be185d}#sideNav .nav-social{--nav-active:#15803d}#sideNav .nav-history{--nav-active:#6d28d9}#sideNav .nav-users{--nav-active:#c2410c}#sideNav .nav-content{--nav-active:#0e7490}
+.status-pill{display:inline-block;padding:4px 9px;border-radius:30px;font-size:12px;font-weight:700}.status-pill.enabled{background:#064e3b;color:#a7f3d0}.status-pill.disabled{background:#7f1d1d;color:#fecaca}.nav-badge{float:right;background:#fff;color:#111827;border-radius:30px;padding:2px 7px;font-size:11px}
+.page-loader{position:fixed;inset:0;z-index:1000;background:#080615df;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:white;backdrop-filter:blur(5px)}.loader-spinner{width:42px;height:42px;border:4px solid #ffffff35;border-top-color:#c4b5fd;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.image-preview{display:flex;align-items:center;gap:10px;min-height:10px;flex-wrap:wrap;margin-top:8px}.image-preview img{width:94px;height:82px;object-fit:contain;border:1px solid #62517e;border-radius:9px;background:#fff;padding:3px}.preview-error{font-size:12px;color:#fda4af}.additional-row{border:1px solid #493b68;background:#100c20;padding:10px;border-radius:10px;margin:9px 0}.additional-row-top{display:flex;gap:8px;align-items:center}.additional-row-top input{flex:1}.additional-row-top button{white-space:nowrap}.check-label{display:flex;align-items:center;gap:9px}.check-label input{width:auto}
+.chat-layout{display:grid;grid-template-columns:minmax(180px, .8fr) minmax(0,1.5fr);gap:12px}.chat-users{border:1px solid var(--line);border-radius:10px;max-height:540px;overflow:auto}.chat-user{padding:12px;border-bottom:1px solid var(--line);cursor:pointer}.chat-user.active{background:#3b2a62}.chat-user b{display:block}.chat-user small{color:var(--muted)}.chat-conversation{border:1px solid var(--line);border-radius:10px;min-width:0;padding:10px}.chat-header{font-weight:750;padding:6px 4px 12px;border-bottom:1px solid var(--line)}.chat-messages{height:380px;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}.chat-bubble{padding:9px 12px;border-radius:12px;max-width:85%;overflow-wrap:anywhere;background:#30234c;align-self:flex-start}.chat-bubble.admin{background:#075985;align-self:flex-end}.chat-reply{display:flex;gap:8px}.chat-reply input{min-width:0}.notification-list{display:grid;gap:8px}.notification-item{padding:10px;border-radius:9px;background:#100c20;border:1px solid var(--line)}.notification-item small{color:var(--muted)}#toastArea{position:fixed;right:16px;top:88px;z-index:1200;display:grid;gap:8px}.live-toast{background:#102d2b;color:#d1fae5;padding:12px 16px;border:1px solid #0f766e;border-radius:10px;box-shadow:0 8px 30px #0008;max-width:min(360px,90vw)}
+@media(max-width:760px){.chat-layout{grid-template-columns:1fr}.chat-users{max-height:220px}.chat-messages{height:300px}#sideNav .tab{font-size:14px;min-height:46px}.header-actions{width:100%}.header-actions button{flex:1}}
+
+
+.category-editor{display:grid;gap:12px;margin:10px 0}.category-item{border:1px solid #493b68;background:#100c20;border-radius:12px;padding:12px}.category-item-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}.category-item-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.category-item label{margin:5px 0 4px}.category-preview{display:flex;align-items:center;gap:9px;margin-top:8px;color:var(--muted);font-size:12px}.category-preview img,.settings-image-preview img{width:58px;height:52px;object-fit:contain;background:#fff;border-radius:8px;padding:3px;border:1px solid #62517e}.settings-image-preview{display:flex;align-items:center;gap:10px;margin:8px 0;min-height:10px}.settings-image-preview img{width:78px;height:68px}.file-pick{display:inline-flex;align-items:center;gap:7px;background:#30234c;border-radius:9px;padding:9px 12px;font-size:13px;font-weight:650;cursor:pointer}.file-pick input{display:none}@media(max-width:650px){.category-item-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand-area"><img id="adminLogoPreview" class="hidden" alt="Admin Logo"><div><h1>RASHEL SHOP BD</h1><small>Admin Panel</small></div></div>
+ <div class="header-actions"><button id="driveConnectBtn" class="secondary hidden" type="button">Connect Google Drive</button><button id="notificationBtn" class="notify-button hidden" type="button">Notifications <span id="notificationCount">0</span></button><button id="logoutBtn" class="secondary hidden">Logout</button></div>
+</header>
+<main class="wrap">
+ <section id="loginCard" class="card" style="max-width:440px;margin:45px auto">
+  <h2>Admin Login</h2>
+  <p class="muted">Use your authorized Firebase email and password.</p>
+  <label>Email</label><input id="email" type="email" autocomplete="username" placeholder="Admin Email">
+  <label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password">
+  <div class="actions"><button id="loginBtn">Login</button></div>
+  <div id="loginMsg" class="notice hidden" role="status"></div>
+ </section>
+
+ <section id="app" class="hidden">
+  <div id="globalMsg" class="notice hidden" role="status"></div>
+  <div id="notificationPanel" class="card hidden"><div class="topline"><h2>Live Notifications</h2><button id="clearNotifications" class="secondary">Clear</button></div><div id="notificationList" class="notification-list"><p class="muted">No new notifications.</p></div></div>
+  <nav id="sideNav">
+   <button class="tab active nav-dashboard" data-tab="dashboard">Dashboard</button>
+   <button class="tab nav-notifications" data-tab="notifications">Notification <span id="notificationBadge" class="nav-badge hidden">0</span></button>
+   <button class="tab nav-settings" data-tab="settings">Settings</button>
+   <button class="tab nav-newpost" data-tab="newPost">New Post Create</button>
+   <button class="tab nav-products" data-tab="products">All Product Edit</button>
+   <button class="tab nav-chats" data-tab="chats">Chats <span id="chatBadge" class="nav-badge hidden">0</span></button>
+   <button class="tab nav-orders" data-tab="orders">Orders <span id="orderBadge" class="nav-badge hidden">0</span></button>
+   <button class="tab nav-form" data-tab="orderForm">Order Form Management</button>
+   <button class="tab nav-ads" data-tab="ads">Advertisements</button>
+   <button class="tab nav-social" data-tab="social">Social Media</button>
+   <button class="tab nav-history" data-tab="history">Post History</button>
+   <button class="tab nav-users" data-tab="users">Users Management</button>
+   <button class="tab nav-content" data-tab="content">About / Our Factory</button>
+  </nav>
+  <div id="pageContent">
+  <section id="dashboard" class="tabpage">
+   <div class="grid">
+    <div class="card"><div class="muted">Total Products</div><div id="productCount" class="stat">—</div></div>
+    <div class="card"><div class="muted">Published Products</div><div id="publishedCount" class="stat">—</div></div>
+    <div class="card"><div class="muted">Total Orders</div><div id="orderCount" class="stat">—</div></div>
+    <div class="card"><div class="muted">Pending Orders</div><div id="pendingOrderCount" class="stat">—</div></div>
+    <div class="card"><div class="muted">Approved Orders</div><div id="approvedOrderCount" class="stat">—</div></div>
+    <div class="card"><div class="muted">Total Post Views</div><div id="viewCount" class="stat">—</div></div>
+    <div class="card"><div class="muted">Registered Customers</div><div id="userCount" class="stat">—</div></div><div class="card"><div class="muted">Website Visitors</div><div id="visitorCount" class="stat">—</div></div><div class="card"><div class="muted">Wishlist Saves</div><div id="wishlistCount" class="stat">—</div></div>
+   </div>
+   <div class="card"><h2>Customers & Wishlist</h2><p class="muted">Customer profiles and saved products summary</p><div style="overflow-x:auto"><table><thead><tr><th>Customer</th><th>Email</th><th>Phone</th><th>Saved Products</th></tr></thead><tbody id="customerRows"><tr><td colspan="4">Loading...</td></tr></tbody></table></div></div><div class="card"><h2>Getting Started</h2><p class="muted">Use the All Products section to add products. Use direct image URLs for product images.</p></div>
+  </section>
+
+  <section id="notifications" class="tabpage hidden"><div class="card"><div class="topline"><h2>Notifications</h2><button class="secondary" id="clearNotificationsPage">Clear All</button></div><div id="notificationPageList" class="notification-list"><p class="muted">No new notifications.</p></div></div></section>
+
+  <section id="newPost" class="tabpage hidden">
+   <div class="card">
+    <div class="topline"><h2 id="formTitle">New Post Create</h2><button class="secondary" id="resetForm">New Form</button></div>
+    <input id="editId" type="hidden">
+    <div class="grid">
+     <div><label>Product Name (Optional)</label><input id="pName" placeholder="Product name"></div>
+     <div><label>Price taka Dozen (Optional)</label><input id="pPrice" type="number" min="0" placeholder="Price per dozen"></div>
+     <div><label>Category (Optional)</label><select id="pCategory"><option value="">Select Category</option></select></div>
+     <div><label>Main Image URL</label><input id="pImage" type="text" inputmode="url" placeholder="Paste image URL or Google Drive share link"><div id="mainImagePreview" class="image-preview"></div></div>
+    </div>
+    <div class="card" style="margin:12px 0;padding:13px;background:#100c20">
+     <label for="driveFiles">Upload Images from Phone Gallery (Multiple)</label>
+     <input id="driveFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+     <p class="muted">Select one or multiple JPG, PNG or WebP images. Images will be saved to your Google Drive automatically.</p>
+     <div id="uploadProgress" class="notice hidden" role="status"></div>
+    </div>
+    <label>Description / Article (Optional)</label><textarea id="pDescription" placeholder="Enter product details"></textarea>
+    <label>Additional Image URLs (Unlimited)</label>
+    <div id="additionalImages"></div>
+    <div class="card" style="margin:12px 0;padding:13px;background:#100c20">
+     <label for="driveAdditionalFiles">Upload Additional Images from Phone Gallery (Multiple)</label>
+     <input id="driveAdditionalFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+     <p class="muted">Choose extra product photos here. They will be saved to Google Drive and added only to Additional Images.</p>
+     <div id="additionalUploadProgress" class="notice hidden" role="status"></div>
+    </div>
+    <div class="actions"><button type="button" id="addMoreImage" class="secondary">+ Add More Image URL</button></div>
+    <label class="check-label"><input id="pPublished" type="checkbox" checked>Publish on Website</label>
+    <div class="actions"><button id="saveProduct">Save Product</button></div>
+    <div id="formMsg" class="notice hidden" role="status"></div>
+   </div>
+  </section>
+  <section id="products" class="tabpage hidden">
+   <div class="card"><div class="topline"><h2>All Product Edit</h2><button class="secondary" id="refreshProducts">Refresh Products</button></div><div style="overflow-x:auto"><table><thead><tr><th>Image</th><th>Product Name</th><th>Price</th><th>Status</th><th>Action</th></tr></thead><tbody id="productRows"><tr><td colspan="5">Loading...</td></tr></tbody></table></div></div>
+  </section>
+
+
+  <section id="users" class="tabpage hidden">
+   <div class="card">
+    <div class="topline"><h2>Users Management</h2><button class="secondary" id="refreshUsers">Refresh Users</button></div>
+    <p class="muted">Registered customer accounts saved in the Firestore users collection.</p>
+    <div style="overflow-x:auto"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Registered</th><th>Account Status</th><th>Actions</th></tr></thead><tbody id="userRows"><tr><td colspan="6">Loading...</td></tr></tbody></table></div>
+    <div id="usersMsg" class="notice hidden" role="status"></div>
+   </div>
+   <div class="card">
+    <h2>Send Website Notification</h2>
+    <p class="muted">Select a registered user from the list and send a short message to their website notification inbox. The website theme must display notifications for customers to see them.</p>
+    <label>Selected User ID</label><input id="notifyUserId" readonly placeholder="Choose a user from the table">
+    <label>Notification Title</label><input id="notifyTitle" maxlength="100" placeholder="Message title">
+    <label>Message</label><textarea id="notifyMessage" maxlength="1000" placeholder="Write a useful message for this customer"></textarea>
+    <div class="actions"><button id="sendNotification">Send Notification</button></div>
+    <div id="notifyMsg" class="notice hidden" role="status"></div>
+   </div>
+  </section>
+
+  <section id="chats" class="tabpage hidden">
+   <div class="card"><div class="topline"><h2>Customer Chats</h2><button class="secondary" id="refreshChats">Refresh Chats</button></div><div class="chat-layout"><div class="chat-users" id="chatUsers"><p class="muted">Loading chats...</p></div><div class="chat-conversation"><div class="topline"><div id="chatHeader" class="chat-header">Select a conversation</div><button type="button" id="deleteChat" class="danger">Delete Chat</button></div><div id="chatMessages" class="chat-messages"><p class="muted">Customer messages will appear here.</p></div><div class="chat-reply"><input id="chatReplyInput" placeholder="Type your reply..."><button id="sendChatReply">Send Reply</button></div><div id="chatMsg" class="notice hidden" role="status"></div></div></div></div>
+  </section>
+  <section id="orderForm" class="tabpage hidden">
+   <div class="card">
+    <h2>Order Form Management</h2>
+    <p class="muted">Manage the fields customers see in the website order form. Existing customer/order records are not changed by editing this configuration.</p>
+    <div class="notice">এখানে বর্তমান ওয়েবসাইটের অর্ডার ফরমের সব লেখা ও অপশন ডিফল্টভাবে দেওয়া আছে: ডজনের পরিমাণ, পছন্দের রং, অন্য রঙের বিবরণ, পূর্ণ নাম, মোবাইল, ঠিকানা ও অতিরিক্ত নির্দেশনা। রঙের তালিকাতেও বর্তমান ১০টি অপশন রাখা হয়েছে। সাইজের ঘর নেই। The website theme must read this saved configuration for the changes to appear on the live order form.</div>
+    <div class="topline"><h3>Form Fields</h3><button type="button" class="secondary" id="addOrderField">＋ Add New Field</button></div>
+    <div id="orderFieldEditor" class="category-editor"></div>
+    <hr style="border-color:var(--line);margin:18px 0">
+    <div class="topline"><h3>Order Form Colors</h3><button type="button" class="secondary" id="addOrderColor">＋ Add Color</button></div>
+    <p class="muted">Add any color name and choose its color code. Customers can also use the custom color option if the website theme supports it.</p>
+    <div id="orderColorEditor" class="category-editor"></div>
+    <div class="actions"><button id="saveOrderForm">Save Order Form Settings</button><button type="button" class="secondary" id="resetOrderForm">Restore Default Fields</button></div>
+    <div id="orderFormMsg" class="notice hidden" role="status"></div>
+    <h3 style="margin-top:20px">Form Preview</h3><div id="orderFormPreview" class="additional-row"></div>
+   </div>
+  </section>
+  <section id="orders" class="tabpage hidden">
+   <div class="card"><div class="topline"><h2>Customer Orders</h2><button class="secondary" id="refreshOrders">Refresh Orders</button></div><p class="muted">Website orders will appear here. WhatsApp messages must be sent by the customer to place an order.</p><div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Customer</th><th>Product Image</th><th>Product</th><th>Quantity (Dozen)</th><th>Color</th><th>Status</th><th>Action</th></tr></thead><tbody id="orderRows"><tr><td colspan="8">Loading...</td></tr></tbody></table></div></div>
+  </section>
+  <section id="content" class="tabpage hidden">
+   <div class="card"><h2>About / Our Factory</h2>
+    <p class="muted">Edit the factory information shown in the existing website footer. The current design and layout will remain unchanged.</p>
+    <label>Factory Address Heading</label><input id="factoryAddressTitle" placeholder="আমাদের কারখানার ঠিকানা">
+    <label>Factory Address</label><textarea id="factoryAddress" placeholder="কারখানার সম্পূর্ণ ঠিকানা"></textarea>
+    <label>Factory Description Heading</label><input id="factoryTitle" placeholder="আমাদের নিজস্ব কারখানায় আকর্ষণীয় ডিজাইনের জুতা তৈরি করা হয়।">
+    <label>Factory Description</label><textarea id="factoryText" placeholder="অভিজ্ঞ কারিগরদের দিয়ে সম্পূর্ণ হাতে তৈরি করা হয়।"></textarea>
+    <label>Wholesale Notice</label><textarea id="factoryWholesale" placeholder="শুধুমাত্র পাইকারি জুতা বিক্রি করা হয়... "></textarea>
+    <label>Additional Information 1</label><textarea id="factoryExtra1" placeholder="তার সম্পর্কে যে কোন তথ্য জানতে আমাদের সঙ্গে যোগাযোগ করুন"></textarea>
+    <label>Additional Information 2</label><textarea id="factoryExtra2" placeholder="অতিরিক্ত তথ্য (ঐচ্ছিক)"></textarea>
+    <label><input id="showFactoryAddress" type="checkbox" checked style="width:auto;margin-right:7px">Show Factory Address</label>
+    <label><input id="showFactoryInfo" type="checkbox" checked style="width:auto;margin-right:7px">Show Factory Description</label>
+    <label><input id="showFactoryWholesale" type="checkbox" checked style="width:auto;margin-right:7px">Show Wholesale Notice</label>
+    <hr>
+    <label>Factory Photos — Choose images from your phone</label>
+    <div class="actions"><label class="file-pick">📷 Choose Factory Photos<input id="aboutPhotoFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple></label></div>
+    <div id="aboutPhotoPreview" class="settings-image-preview"></div>
+    <textarea id="aboutImages" class="hidden" aria-hidden="true"></textarea>
+    <input id="aboutTitle" class="hidden" value="">
+    <textarea id="aboutText" class="hidden"></textarea>
+    <input id="aboutPublic" type="checkbox" class="hidden" checked>
+    <div class="actions"><button id="saveAbout">Save Factory Information</button><button id="deleteAbout" class="danger">Reset / Delete About</button></div><div id="aboutMsg" class="notice hidden"></div>
+   </div>
+  </section>
+  <section id="ads" class="tabpage hidden">
+   <div class="card"><h2>Advertisement Codes</h2><p class="muted">Paste the ad code only. No title, name, image URL, or click URL is required. Save each slot separately.</p>
+    <div id="adSlots"></div><div id="adMsg" class="notice hidden" role="status"></div>
+   </div>
+  </section>
+  <section id="social" class="tabpage hidden">
+   <div class="card"><h2>Social Media</h2>
+    <label>Facebook Page URL</label><input id="socialFacebook" type="text" placeholder="https://facebook.com/...">
+    <label>Facebook ID / Profile URL</label><input id="socialFacebookId" type="text" placeholder="Facebook ID or profile link">
+    <label>TikTok URL</label><input id="socialTiktok" type="text" placeholder="https://tiktok.com/@...">
+    <label>YouTube URL</label><input id="socialYoutube" type="text" placeholder="https://youtube.com/...">
+    <label>Telegram URL</label><input id="socialTelegram" type="text" placeholder="https://t.me/...">
+    <label>Contact Email</label><input id="socialEmail" type="email" placeholder="rashelshopbd24@gmail.com">
+    <label>WhatsApp Number</label><input id="socialWhatsapp" placeholder="018XXXXXXXX">
+    <div class="actions"><button id="saveSocial">Save Social Media</button></div><div id="socialMsg" class="notice hidden" role="status"></div>
+   </div>
+  </section>
+  <section id="history" class="tabpage hidden">
+   <div class="card"><div class="topline"><h2>Post History</h2><button id="clearHistory" class="danger">Delete All History</button></div><p class="muted">Product creation, update, and deletion records appear here.</p><div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Action</th><th>Product Name</th><th>Product ID</th><th>Actions</th></tr></thead><tbody id="historyRows"><tr><td colspan="4">Loading...</td></tr></tbody></table></div></div>
+  </section>
+
+  <section id="settings" class="tabpage hidden">
+   <div class="card"><h2>Website Settings</h2>
+    <label>Website Name</label><input id="sSiteName" placeholder="Rashel Shop BD">
+    <label>Website Logo</label><input id="sLogo" type="url" placeholder="Paste image URL or upload from phone">
+    <div class="actions"><label class="file-pick">📷 Choose / Upload Website Logo<input id="sLogoFile" type="file" accept="image/jpeg,image/png,image/webp"></label></div><div id="sLogoPreview" class="settings-image-preview"></div>
+    <label>Admin Panel Logo</label><input id="sAdminLogo" type="url" placeholder="Paste image URL or upload from phone">
+    <div class="actions"><label class="file-pick">📷 Choose / Upload Admin Logo<input id="sAdminLogoFile" type="file" accept="image/jpeg,image/png,image/webp"></label></div><div id="sAdminLogoPreviewBox" class="settings-image-preview"></div>
+    <hr style="border-color:var(--line);margin:18px 0">
+    <h3>Hero Banner Management</h3>
+    <label>Hero Banner Image URL</label><input id="heroImageUrl" type="url" placeholder="Paste hero image URL">
+    <div class="actions"><label class="file-pick">📷 Choose / Upload Hero Image<input id="heroImageFile" type="file" accept="image/jpeg,image/png,image/webp"></label></div><div id="heroImagePreview" class="settings-image-preview"></div>
+    <label>Hero Headline</label><textarea id="heroHeadline" placeholder="পাইকারি জুতা ও স্যান্ডেল"></textarea>
+    <label>Hero Subtitle</label><input id="heroSubtitle" placeholder="পাইকারি দামে জুতা ও স্যান্ডেল">
+    <div class="actions"><button type="button" id="saveHeroBanner">Save Hero Banner</button><button type="button" class="danger" id="deleteHeroBanner">Delete Hero Banner</button></div><div id="heroMsg" class="notice hidden" role="status"></div>
+    <label>Product Categories</label><p class="muted">প্রতিটি ক্যাটাগরি আলাদা বক্সে যোগ করুন। নাম, ID, আইকন এবং চাইলে ছবি দিন। যত খুশি ক্যাটাগরি যোগ করতে পারবেন।</p>
+    <div id="categoryEditor" class="category-editor"></div><div class="actions"><button type="button" id="addCategory" class="secondary">＋ Add New Category</button></div><h3 style="margin:18px 0 8px">Saved Categories</h3><p class="muted">সেভ করা ক্যাটাগরিগুলো সিরিয়াল অনুযায়ী এখানে দেখা যাবে। এখান থেকে Edit অথবা Delete করতে পারবেন।</p><div id="savedCategoryList" class="category-editor"></div>
+    <label>Website Visibility</label><select id="sVisibility"><option value="public">Public</option><option value="private">Private</option></select>
+    <label>Customer Signup</label><select id="sSignup"><option value="true">Enabled</option><option value="false">Disabled</option></select>
+    <label>WhatsApp / Phone Number</label><input id="sPhone" placeholder="018XXXXXXXX">
+    <label>bKash Number</label><input id="sBkash" placeholder="bKash Number">
+    <label>Nagad Number</label><input id="sNagad" placeholder="Nagad Number">
+    <div class="actions"><button id="saveSettings">Save Settings</button></div>
+    <div id="settingsMsg" class="notice hidden" role="status"></div>
+   </div>
+  </section>
+  </div>
+ </section>
+</main>
+<div id="pageLoader" class="page-loader hidden"><div class="loader-spinner"></div><strong>Loading...</strong></div>
+<div id="toastArea" aria-live="polite"></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBG_XX5tfESzs1CZhV0RSoZseXZb5Qz6GA",
+  authDomain: "rashel-shop-bd-d5706.firebaseapp.com",
+  projectId: "rashel-shop-bd-d5706",
+  storageBucket: "rashel-shop-bd-d5706.firebasestorage.app",
+  messagingSenderId: "641474632972",
+  appId: "1:641474632972:web:0008a15b58cd3d9fd33d29"
+};
+const ADMIN_UID = "x7N9i0gYDsOmKVS4bwblXpCz9cm2";
+// Google Drive upload configuration. OAuth Client ID is public; never add a Client Secret to this file.
+const GOOGLE_DRIVE_CLIENT_ID = "641474632972-5jkuab66bph9bjnlrrmjqann5geube7o.apps.googleusercontent.com";
+const GOOGLE_DRIVE_FOLDER_NAME = "Rashel Shop BD";
+let driveAccessToken = "", driveTokenExpiresAt = 0, driveFolderId = "", driveTokenClient = null;
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth(), db = firebase.firestore(), functions = firebase.app().functions("us-central1");
+const $ = id => document.getElementById(id);
+let categoryItems=[], categoryDrafts=[{id:"",name:"",icon:"📦",imageUrl:"",editId:""}];
+let orderFormFields=[], orderFormColors=[];
+// Defaults mirror the labels and choices already shown on the live Bengali checkout form.
+const DEFAULT_ORDER_FIELDS=[
+ {key:"quantity",label:"অর্ডারের পরিমাণ (ডজন)",type:"number",required:true,enabled:true},
+ {key:"color",label:"পছন্দের রং",type:"select",required:true,enabled:true},
+ {key:"extraColor",label:"অন্য কোনো রং বা রঙের বিস্তারিত (ঐচ্ছিক)",type:"text",required:false,enabled:true},
+ {key:"customerName",label:"আপনার পূর্ণ নাম",type:"text",required:true,enabled:true},
+ {key:"phone",label:"মোবাইল নম্বর",type:"tel",required:true,enabled:true},
+ {key:"address",label:"সম্পূর্ণ ডেলিভারি ঠিকানা",type:"textarea",required:true,enabled:true},
+ {key:"note",label:"অতিরিক্ত নির্দেশনা (ঐচ্ছিক)",type:"textarea",required:false,enabled:true}
+];
+const DEFAULT_ORDER_COLORS=[
+ {name:"কালো কালার",hex:"#000000"},{name:"চকলেট কালার",hex:"#7b3f00"},{name:"মাস্টার কালার",hex:"#6b705c"},{name:"ব্লু কালার",hex:"#0000ff"},
+ {name:"পাঁকা জলপাই কালার",hex:"#808000"},{name:"কাঁচা জলপাই কালার",hex:"#9a9b4f"},{name:"চেক কালো ও এস",hex:"#555555"},{name:"চেক কালো ও চকলেট",hex:"#49301f"}
+];
+function defaultCategories(){return [{id:"two-strap",name:"দুই ফিতা জুতা",icon:"🩴",imageUrl:""},{id:"double-buckles",name:"ডাবল বকলেস জুতা",icon:"👞",imageUrl:""},{id:"choti",name:"চটি জুতা",icon:"🩴",imageUrl:""},{id:"bon-shoe",name:"বন সু-জুতা",icon:"👞",imageUrl:""},{id:"bon-shoe-strap",name:"বন সু-ফিতা জুতা",icon:"👞",imageUrl:""},{id:"bon-shoe-binai",name:"বন সু-বিনাই জুতা",icon:"👞",imageUrl:""},{id:"cross-buckles",name:"করস বকলেস জুতা",icon:"👞",imageUrl:""},{id:"three-patti",name:"তিন পট্টি জুতা",icon:"🩴",imageUrl:""},{id:"embroidery-choti",name:"এমব্রয়ডারি চটি জুতা",icon:"🩴",imageUrl:""}];}
+function slugCategory(name,index){const v=String(name||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");return v||`category-${index+1}`;}
+function syncCategoryDatalist(){const sel=$("pCategory");if(sel){const current=sel.value;sel.innerHTML=`<option value="">Select Category</option>`+categoryItems.filter(c=>c.name).map(c=>`<option value="${esc(c.name)}">${esc(c.name)}</option>`).join("");if(categoryItems.some(c=>c.name===current))sel.value=current;}}
+function renderSavedCategories(){const root=$("savedCategoryList");if(!root)return;root.innerHTML=categoryItems.length?categoryItems.map((c,i)=>`<div class="category-item"><div class="category-item-head"><b>${i+1}. ${esc(c.name||"Unnamed category")}</b><div class="actions"><button type="button" class="secondary" data-cat-edit="${i}">Edit</button><button type="button" class="danger" data-cat-delete="${i}">Delete</button></div></div><div class="muted">ID: ${esc(c.id||"")} · Icon: ${esc(c.icon||"📦")}</div>${c.imageUrl?`<div class="category-preview"><img src="${esc(c.imageUrl)}" alt=""> <span>Category image</span></div>`:""}</div>`).join(""):'<div class="category-item muted">এখনো কোনো ক্যাটাগরি সেভ করা হয়নি।</div>';syncCategoryDatalist();}
+function renderCategoryEditor(){const root=$("categoryEditor");if(!root)return;root.innerHTML=categoryDrafts.map((c,i)=>`<div class="category-item"><div class="category-item-head"><b>${c.editId?"Edit Category":"New Category"}</b>${categoryDrafts.length>1?`<button type="button" class="danger" data-draft-remove="${i}">Remove Box</button>`:""}</div><div class="category-item-grid"><div><label>Category Name</label><input data-cat-field="name" data-index="${i}" value="${esc(c.name||"")}" placeholder="যেমন: দুই ফিতা স্যান্ডেল"></div><div><label>Category ID</label><input data-cat-field="id" data-index="${i}" value="${esc(c.id||"")}" placeholder="two-strap"></div><div><label>Icon (optional)</label><input data-cat-field="icon" data-index="${i}" value="${esc(c.icon||"")}" placeholder="🩴"></div><div><label>Category Image URL (optional)</label><input data-cat-field="imageUrl" data-index="${i}" value="${esc(c.imageUrl||"")}" placeholder="Paste URL or upload image"></div></div><div class="actions"><label class="file-pick">🖼 Choose / Upload Category Image<input type="file" accept="image/jpeg,image/png,image/webp" data-cat-file="${i}"></label><button type="button" data-cat-save="${i}">${c.editId?"Update Category":"Save Category"}</button></div><div class="category-preview">${c.imageUrl?`<img src="${esc(c.imageUrl)}" alt="Category preview">`:"<span>No image selected — icon will be shown on website.</span>"}</div></div>`).join("");}
+$("categoryEditor").addEventListener("input",e=>{const el=e.target;if(!el.dataset.catField)return;const i=Number(el.dataset.index);if(categoryDrafts[i])categoryDrafts[i][el.dataset.catField]=el.value;});
+$("categoryEditor").addEventListener("click",async e=>{const save=e.target.closest("[data-cat-save]");if(save){const i=Number(save.dataset.catSave),d=categoryDrafts[i];if(!d)return;const cat={id:(d.id||slugCategory(d.name,i)).trim(),name:(d.name||"").trim(),icon:(d.icon||"📦").trim(),imageUrl:(d.imageUrl||"").trim()};if(!cat.name){toast("Category Name দিন");return;}if(categoryItems.some((x,j)=>x.id===cat.id&&(!d.editId||x.id!==d.editId))){toast("এই Category ID আগে থেকেই আছে");return;}save.disabled=true;try{let next=[...categoryItems];if(d.editId){const at=next.findIndex(x=>x.id===d.editId);if(at>=0)next[at]=cat;}else next.push(cat);await db.collection("settings").doc("public").set({categories:next,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});categoryItems=next;categoryDrafts=[{id:"",name:"",icon:"📦",imageUrl:"",editId:""}];renderCategoryEditor();renderSavedCategories();message("settingsMsg",d.editId?"Category updated successfully.":"Category saved successfully.","success");}catch(err){message("settingsMsg","Category save failed: "+friendly(err),"error");}finally{save.disabled=false;}return;}const rm=e.target.closest("[data-draft-remove]");if(rm){categoryDrafts.splice(Number(rm.dataset.draftRemove),1);if(!categoryDrafts.length)categoryDrafts=[{id:"",name:"",icon:"📦",imageUrl:"",editId:""}];renderCategoryEditor();}});
+$("categoryEditor").addEventListener("change",async e=>{const f=e.target;if(!f.matches("[data-cat-file]"))return;const i=Number(f.dataset.catFile),file=f.files?.[0];if(!file||!categoryDrafts[i])return;f.disabled=true;try{categoryDrafts[i].imageUrl=await uploadGoogleDriveFile(file);renderCategoryEditor();toast("Category image saved to Google Drive");}catch(err){message("settingsMsg","Category image upload failed: "+friendly(err),"error");}finally{f.disabled=false;}});
+$("savedCategoryList").addEventListener("click",async e=>{const edit=e.target.closest("[data-cat-edit]");if(edit){const c=categoryItems[Number(edit.dataset.catEdit)];if(!c)return;categoryDrafts=[{...c,editId:c.id}];renderCategoryEditor();$("categoryEditor").scrollIntoView({behavior:"smooth",block:"center"});return;}const del=e.target.closest("[data-cat-delete]");if(del){const i=Number(del.dataset.catDelete),c=categoryItems[i];if(!c||!confirm(`Delete category "${c.name}"?`))return;const next=categoryItems.filter((_,j)=>j!==i);try{await db.collection("settings").doc("public").set({categories:next,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});categoryItems=next;renderSavedCategories();message("settingsMsg","Category deleted successfully.","success");}catch(err){message("settingsMsg","Delete failed: "+friendly(err),"error");}}});
+$("addCategory").onclick=()=>{categoryDrafts.push({id:"",name:"",icon:"📦",imageUrl:"",editId:""});renderCategoryEditor();const fields=$("categoryEditor").querySelectorAll('[data-cat-field="name"]');fields[fields.length-1]?.focus();};
+function renderSettingPreview(inputId,boxId){const url=$(inputId).value.trim();$(boxId).innerHTML=url?`<img src="${esc(url)}" alt="Preview"><span class="muted">Image preview</span>`:"";}
+async function uploadSettingFile(file,inputId,boxId,fileId){if(!file)return;const f=$(fileId);f.disabled=true;try{$(inputId).value=await uploadGoogleDriveFile(file);renderSettingPreview(inputId,boxId);if(inputId==="sAdminLogo"){$("adminLogoPreview").src=$(inputId).value;$("adminLogoPreview").classList.remove("hidden");}}catch(e){message("settingsMsg","Image upload failed: "+friendly(e),"error");}finally{f.disabled=false;f.value="";}}
+$("sLogoFile").addEventListener("change",e=>uploadSettingFile(e.target.files?.[0],"sLogo","sLogoPreview","sLogoFile"));
+$("sAdminLogoFile").addEventListener("change",e=>uploadSettingFile(e.target.files?.[0],"sAdminLogo","sAdminLogoPreviewBox","sAdminLogoFile"));
+$("sLogo").addEventListener("input",()=>renderSettingPreview("sLogo","sLogoPreview"));$("sAdminLogo").addEventListener("input",()=>renderSettingPreview("sAdminLogo","sAdminLogoPreviewBox"));
+
+let products = [], selectedChatUid = null, chatCache = [], liveUnsubs = [], liveEvents = [], liveKnown = {users:null,orders:null,chats:null}, unreadLive = 0;
+let selectedChatUnsub = null;
+let adminSettingsUnsub=null,adminAdsUnsub=null;
+function setGlobal(text,type="success"){message("globalMsg",text,type);}
+function toast(text){const el=document.createElement("div");el.className="live-toast";el.textContent=text;$("toastArea").appendChild(el);setTimeout(()=>el.remove(),4500);}
+function moneyText(value){return "৳"+Number(value||0).toLocaleString("bn-BD",{useGrouping:false})+"/- টাকা ডজন";}
+function runCallable(name,data){return functions.httpsCallable(name)(data);}
+function showPage(id){const loader=$("pageLoader");loader.classList.remove("hidden");setTimeout(()=>{document.querySelectorAll(".tabpage").forEach(x=>x.classList.add("hidden"));$(id).classList.remove("hidden");document.querySelectorAll("#sideNav .tab").forEach(x=>{x.classList.toggle("active",x.dataset.tab===id);});window.scrollTo({top:0,behavior:"instant"});setTimeout(()=>loader.classList.add("hidden"),180);},160);}
+function addLiveEvent(type,title,body,tab){const item={id:Date.now()+"-"+Math.random(),type,title,body,tab,at:new Date()};liveEvents.unshift(item);liveEvents=liveEvents.slice(0,40);unreadLive++;renderLiveNotifications();toast(title+": "+body);if("Notification" in window&&Notification.permission==="granted"){try{new Notification(title,{body,tag:type+"-"+item.id})}catch(e){}}}
+function renderLiveNotifications(){const c=$("notificationCount");c.textContent=unreadLive;c.style.display=unreadLive?"inline-grid":"none";const html=liveEvents.length?liveEvents.map(n=>`<div class="notification-item"><b>${esc(n.title)}</b><div>${esc(n.body)}</div><small>${n.at.toLocaleString("en-GB")}</small> <button class="secondary" onclick="openNotificationPage('${n.tab}')">Open</button></div>`).join(""):'<p class="muted">No new notifications.</p>';$("notificationList").innerHTML=html;const page=$("notificationPageList");if(page)page.innerHTML=html;const badge=$("notificationBadge");if(badge){badge.textContent=unreadLive;badge.classList.toggle("hidden",!unreadLive);}}
+window.openNotificationPage=id=>{showPage(id);$("notificationPanel").classList.add("hidden");unreadLive=0;renderLiveNotifications();};
+$("notificationBtn").onclick=()=>{if("Notification" in window&&Notification.permission==="default")Notification.requestPermission().catch(()=>{});$("notificationPanel").classList.toggle("hidden");unreadLive=0;renderLiveNotifications();};
+$("clearNotifications").onclick=()=>{liveEvents=[];unreadLive=0;renderLiveNotifications();};$("clearNotificationsPage").onclick=()=>{liveEvents=[];unreadLive=0;renderLiveNotifications();};
+function message(id,text,type=""){const el=$(id);el.textContent=text;el.className="notice "+type;el.classList.remove("hidden");}
+function hide(id){$(id).classList.add("hidden");}
+function showApp(on){$("loginCard").classList.toggle("hidden",on);$("app").classList.toggle("hidden",!on);$("logoutBtn").classList.toggle("hidden",!on);$("driveConnectBtn").classList.toggle("hidden",!on);}
+$("loginBtn").onclick=async()=>{
+ hide("loginMsg");$("loginBtn").disabled=true;
+ try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value);}
+ catch(e){message("loginMsg",friendly(e),"error");}
+ finally{$("loginBtn").disabled=false;}
+};
+$("logoutBtn").onclick=()=>auth.signOut();
+function friendly(e){return e.code==="auth/invalid-credential"?"Incorrect email or password.":e.code==="auth/too-many-requests"?"Too many attempts. Please try again later.":(e.message||"Something went wrong.");}
+auth.onAuthStateChanged(async user=>{
+ if(!user){showApp(false);return;}
+ if(user.uid!==ADMIN_UID){await auth.signOut();showApp(false);message("loginMsg","This account is not authorized as an admin.","error");return;}
+ try{
+  const adminDoc=await db.collection("admins").doc(user.uid).get();
+  if(!adminDoc.exists || adminDoc.data().active!==true){await auth.signOut();showApp(false);message("loginMsg","Admin access is not active. Check admins/{uid}.active = true in Firebase.","error");return;}
+  showApp(true);
+  // Start live listeners immediately so admin changes are observed while the panel loads.
+  startLiveNotifications();startAdminConfigListeners();$("notificationBtn").classList.remove("hidden");
+  // Load independent sections together instead of waiting for each Firebase read in sequence.
+  await Promise.allSettled([
+   loadProducts(),loadHistory(),loadSettings(),loadOrderForm(),loadOrders(),
+   loadAbout(),loadAds(),loadHeroBanner(),loadStats(),loadUsers(),loadSocial(),loadChats()
+  ]);
+ }catch(e){await auth.signOut();showApp(false);message("loginMsg","Admin verification failed: "+friendly(e),"error");}
+});
+document.querySelectorAll("#sideNav .tab").forEach(btn=>btn.onclick=()=>{showPage(btn.dataset.tab);if(btn.dataset.tab==="chats")loadChats();if(btn.dataset.tab==="orders")loadOrders();if(btn.dataset.tab==="orderForm")loadOrderForm();if(btn.dataset.tab==="users")loadUsers();if(btn.dataset.tab==="products")loadProducts();});
+function resetForm(){["editId","pName","pPrice","pCategory","pImage","pDescription"].forEach(id=>$(id).value="");$("driveFiles").value="";$("driveAdditionalFiles").value="";hide("uploadProgress");hide("additionalUploadProgress");$("pPublished").checked=true;$("formTitle").textContent="New Post Create";$("mainImagePreview").innerHTML="";renderAdditionalImageInputs([""]);hide("formMsg");}
+function normalizeImageUrl(value){
+ const raw=String(value||"").trim();
+ if(!raw)return "";
+ try{
+  const u=new URL(raw);
+  if(!/(^|\.)drive\.google\.com$|(^|\.)docs\.google\.com$/i.test(u.hostname))return raw;
+  let id="";
+  const pathMatch=u.pathname.match(/\/file\/d\/([^/]+)/);
+  if(pathMatch)id=pathMatch[1];
+  if(!id)id=u.searchParams.get("id")||"";
+  if(!id)return raw;
+  return "https://drive.google.com/thumbnail?id="+encodeURIComponent(id)+"&sz=w1600";
+ }catch(e){return raw;}
+}
+function imagePreviewHTML(url){
+ const normalized=normalizeImageUrl(url);
+ if(!normalized)return "";
+ const fallback=normalized.includes("drive.google.com/thumbnail?")
+  ? normalized.replace("/thumbnail?","/uc?export=view&")
+  : "";
+ const onerror=fallback
+  ? "if(!this.dataset.fallback){this.dataset.fallback='1';this.src='"+esc(fallback)+"';}else{this.replaceWith(Object.assign(document.createElement('span'),{className:'preview-error',textContent:'ছবি লোড হয়নি। Google Drive sharing: Anyone with the link → Viewer করুন।'}));}"
+  : "this.replaceWith(Object.assign(document.createElement('span'),{className:'preview-error',textContent:'Image could not be loaded from this link.'}))";
+ return `<img src="${esc(normalized)}" alt="Image preview" loading="lazy" onerror="${onerror}">`;
+}
+function previewMainImage(){const u=$("pImage").value.trim();$("mainImagePreview").innerHTML=imagePreviewHTML(u);}
+function setUploadProgress(text,type="notice"){const el=$("uploadProgress");el.textContent=text;el.className="notice "+type;el.classList.remove("hidden");}
+function driveErrorMessage(data,status){
+ const raw=data?.error?.message||data?.error_description||`Google Drive request failed (${status||"unknown"})`;
+ if(/accessNotConfigured|Drive API has not been used|has not been enabled/i.test(raw))return raw+" — Google Cloud Console থেকে Google Drive API চালু করতে হবে।";
+ if(/origin|redirect_uri|unauthorized_client|client_id/i.test(raw))return raw+" — এই Admin Panel-এর ডোমেইনটি OAuth Authorized JavaScript origins-এ যোগ করুন।";
+ if(/insufficient|permission|forbidden/i.test(raw))return raw+" — Google Drive permission বা drive.file scope অনুমোদন প্রয়োজন।";
+ return raw;
+}
+function connectGoogleDriveFromClick(){
+ if(!window.google?.accounts?.oauth2)throw new Error("Google Sign-in library লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।");
+ return new Promise((resolve,reject)=>{
+  let settled=false;
+  const finish=(fn,value)=>{if(settled)return;settled=true;fn(value);};
+  try{
+   driveTokenClient=google.accounts.oauth2.initTokenClient({
+    client_id:GOOGLE_DRIVE_CLIENT_ID,
+    scope:"https://www.googleapis.com/auth/drive.file",
+    include_granted_scopes:true,
+    callback:(response)=>{
+     if(response?.error){finish(reject,new Error(driveErrorMessage(response)));return;}
+     if(!response?.access_token){finish(reject,new Error("Google Drive access token পাওয়া যায়নি। আবার Connect Google Drive চাপুন।"));return;}
+     driveAccessToken=response.access_token;
+     driveTokenExpiresAt=Date.now()+(Number(response.expires_in||3600)*1000);
+     finish(resolve,driveAccessToken);
+    },
+    error_callback:(error)=>finish(reject,new Error(error?.type==="popup_closed"?"Google authorization window বন্ধ হয়েছে। আবার Connect Google Drive চাপুন।":error?.message||"Google authorization সম্পন্ন হয়নি।"))
+   });
+   driveTokenClient.requestAccessToken();
+  }catch(error){finish(reject,error);}
+ });
+}
+async function getGoogleDriveAccessToken(){
+ if(driveAccessToken&&Date.now()<driveTokenExpiresAt-60000)return driveAccessToken;
+ throw new Error("Google Drive সংযুক্ত নেই বা অনুমতির মেয়াদ শেষ হয়েছে। উপরের Connect Google Drive বাটনে চাপ দিয়ে আবার সংযুক্ত করুন।");
+}
+$("driveConnectBtn").onclick=async()=>{
+ const b=$("driveConnectBtn");b.disabled=true;
+ try{await connectGoogleDriveFromClick();message("globalMsg","Google Drive connected. এখন ফোনের Gallery থেকে ছবি নির্বাচন করতে পারবেন।","success");}
+ catch(e){message("globalMsg","Google Drive connection failed: "+friendly(e),"error");}
+ finally{b.disabled=false;}
+};
+async function driveApi(url,options={}){
+ const token=await getGoogleDriveAccessToken();
+ const response=await fetch(url,{...options,headers:{Authorization:"Bearer "+token,...(options.headers||{})}});
+ let data={};try{data=await response.json();}catch(e){}
+ if(!response.ok)throw new Error(driveErrorMessage(data,response.status));
+ return data;
+}
+async function getGoogleDriveFolderId(){
+ if(driveFolderId)return driveFolderId;
+ const q=`name='${GOOGLE_DRIVE_FOLDER_NAME.replace(/'/g,"\\'")}' and mimeType='application/vnd.google-apps.folder' and trashed=false`;
+ const found=await driveApi("https://www.googleapis.com/drive/v3/files?q="+encodeURIComponent(q)+"&pageSize=10&fields=files(id,name,mimeType)");
+ const folder=(found.files||[]).find(x=>x.name===GOOGLE_DRIVE_FOLDER_NAME);
+ if(folder){driveFolderId=folder.id;return driveFolderId;}
+ const created=await driveApi("https://www.googleapis.com/drive/v3/files?fields=id,name",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:GOOGLE_DRIVE_FOLDER_NAME,mimeType:"application/vnd.google-apps.folder"})});
+ if(!created.id)throw new Error("Google Drive folder তৈরি করা যায়নি।");
+ driveFolderId=created.id;return driveFolderId;
+}
+async function uploadGoogleDriveFile(file){
+ if(!file)throw new Error("কোনো ছবি নির্বাচন করা হয়নি।");
+ if(!/^image\/(jpeg|png|webp)$/.test(file.type))throw new Error("শুধু JPG, PNG অথবা WebP ছবি আপলোড করা যাবে।");
+ const folderId=await getGoogleDriveFolderId();
+ const boundary="rashel_drive_"+Math.random().toString(16).slice(2);
+ const metadata={name:(file.name||"rashel-image").replace(/[\\/]/g,"_").slice(0,180),mimeType:file.type,parents:[folderId],description:"Uploaded from Rashel Shop BD Admin Panel"};
+ const body=new Blob([
+  `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n`,
+  `--${boundary}\r\nContent-Type: ${file.type}\r\n\r\n`,file,`\r\n--${boundary}--`
+ ],{type:`multipart/related; boundary=${boundary}`});
+ const uploaded=await driveApi("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,mimeType",{method:"POST",headers:{"Content-Type":`multipart/related; boundary=${boundary}`},body});
+ if(!uploaded.id)throw new Error("Google Drive ছবির ID দেয়নি।");
+ await driveApi(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(uploaded.id)}/permissions?fields=id`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"anyone",role:"reader"})});
+ return "https://drive.google.com/thumbnail?id="+encodeURIComponent(uploaded.id)+"&sz=w1600";
+}
+$("driveFiles").addEventListener("change",async e=>{
+ const files=[...e.target.files];if(!files.length)return;
+ const invalid=files.find(f=>!/^image\/(jpeg|png|webp)$/.test(f.type));
+ if(invalid){setUploadProgress("Only JPG, PNG and WebP images are supported.","error");e.target.value="";return;}
+ const picker=$("driveFiles");picker.disabled=true;
+ const uploaded=[];
+ try{
+  for(let i=0;i<files.length;i++){
+   setUploadProgress(`Saving image ${i+1} of ${files.length} to Google Drive: ${files[i].name}`);
+   const url=await uploadGoogleDriveFile(files[i]);uploaded.push(url);
+  }
+  let main=normalizeImageUrl($("pImage").value);
+  if(!main&&uploaded.length){main=uploaded.shift();$("pImage").value=main;previewMainImage();}
+  const extras=getAdditionalImageUrls().concat(uploaded);
+  renderAdditionalImageInputs(extras.length?extras:[""]);
+  setUploadProgress(`${files.length} image(s) saved to Google Drive. Save Product to store the image links in Firebase.`,"success");
+ }catch(err){
+  let main=normalizeImageUrl($("pImage").value);
+  if(!main&&uploaded.length){main=uploaded.shift();$("pImage").value=main;previewMainImage();}
+  const extras=getAdditionalImageUrls().concat(uploaded);
+  renderAdditionalImageInputs(extras.length?extras:[""]);
+  setUploadProgress(`Upload stopped: ${err.message}. Successfully uploaded image links have been added. Save Product to keep them.`,"error");
+ }finally{picker.disabled=false;e.target.value="";}
+});
+$("driveAdditionalFiles").addEventListener("change",async e=>{
+ const files=[...e.target.files];if(!files.length)return;
+ const invalid=files.find(f=>!/^image\/(jpeg|png|webp)$/.test(f.type));
+ if(invalid){message("additionalUploadProgress","Only JPG, PNG and WebP images are supported.","error");e.target.value="";return;}
+ const picker=$("driveAdditionalFiles");picker.disabled=true;
+ const uploaded=[];
+ try{
+  for(let i=0;i<files.length;i++){
+   message("additionalUploadProgress",`Saving additional image ${i+1} of ${files.length} to Google Drive: ${files[i].name}`);
+   const url=await uploadGoogleDriveFile(files[i]);uploaded.push(url);
+  }
+  const extras=getAdditionalImageUrls().concat(uploaded);
+  renderAdditionalImageInputs(extras.length?extras:[""]);
+  message("additionalUploadProgress",`${uploaded.length} additional image(s) uploaded successfully. Save Product to store the links in Firebase.` ,"success");
+ }catch(err){
+  const extras=getAdditionalImageUrls().concat(uploaded);
+  renderAdditionalImageInputs(extras.length?extras:[""]);
+  message("additionalUploadProgress",`Upload stopped: ${err.message}. Successfully uploaded additional image links have been added. Save Product to keep them.`,"error");
+ }finally{picker.disabled=false;e.target.value="";}
+});
+function renderAdditionalImageInputs(values){const list=(values&&values.length?values:[""]);$("additionalImages").innerHTML=list.map((v,i)=>`<div class="additional-row"><div class="additional-row-top"><input class="additional-image-url" type="text" inputmode="url" value="${esc(v)}" placeholder="Paste image URL or Google Drive share link"><button type="button" class="danger remove-image">Remove</button></div><div class="image-preview">${imagePreviewHTML(v)}</div></div>`).join("");}
+function getAdditionalImageUrls(){return [...document.querySelectorAll(".additional-image-url")].map(x=>normalizeImageUrl(x.value)).filter(Boolean);}
+$("pImage").addEventListener("input",previewMainImage);
+$("additionalImages").addEventListener("input",e=>{if(e.target.classList.contains("additional-image-url")){const row=e.target.closest(".additional-row");row.querySelector(".image-preview").innerHTML=imagePreviewHTML(e.target.value.trim());}});
+$("additionalImages").addEventListener("click",e=>{if(e.target.classList.contains("remove-image")){const rows=[...document.querySelectorAll(".additional-row")];if(rows.length===1){rows[0].querySelector("input").value="";rows[0].querySelector(".image-preview").innerHTML="";}else e.target.closest(".additional-row").remove();}});
+$("addMoreImage").onclick=()=>{const vals=getAdditionalImageUrls();vals.push("");renderAdditionalImageInputs(vals);};
+$("refreshProducts").onclick=loadProducts;
+$("resetForm").onclick=resetForm;
+renderAdditionalImageInputs([""]);
+async function writeHistory(action,name,id){await db.collection("postHistory").add({action,productName:name,productId:id,adminUid:auth.currentUser.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});}
+$("saveProduct").onclick=async()=>{
+ const name=$("pName").value.trim(),priceText=$("pPrice").value.trim(),id=$("editId").value;
+ const price=priceText===""?null:Number(priceText);
+ if(priceText!==""&&(!Number.isFinite(price)||price<0)){message("formMsg","Enter a valid price of zero or more.","error");return;}
+ const imageUrl=normalizeImageUrl($("pImage").value);
+ const data={name,price,priceLabel:price===null?"":moneyText(price),category:$("pCategory").value.trim(),imageUrl,description:$("pDescription").value.trim(),images:[imageUrl,...getAdditionalImageUrls()].filter(Boolean),additionalImages:getAdditionalImageUrls(),published:$("pPublished").checked,status:$("pPublished").checked?"published":"hidden",updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+ $("saveProduct").disabled=true;message("formMsg","Saving...","notice");
+ try{
+  let savedId=id;
+  if(id){await db.collection("products").doc(id).set(data,{merge:true});await writeHistory("Edit",name||"Unnamed product",id);}
+  else{data.createdAt=firebase.firestore.FieldValue.serverTimestamp();const ref=await db.collection("products").add(data);savedId=ref.id;await writeHistory("New Product",name||"Unnamed product",savedId);}
+  const successText=id?"Product updated successfully!":"Product saved successfully!";
+  resetForm();message("formMsg",successText,"success");
+  await loadProducts();await loadHistory();
+ }catch(e){message("formMsg","Save failed: "+friendly(e),"error");}
+ finally{$("saveProduct").disabled=false;}
+};
+
+async function loadProducts(){
+ try{
+  const snap=await db.collection("products").get();products=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>{const at=a.updatedAt?.toMillis?.()||0,bt=b.updatedAt?.toMillis?.()||0;return bt-at;});
+  $("productCount").textContent=products.length;$("publishedCount").textContent=products.filter(p=>p.published===true || p.status==="published").length;
+  $("productRows").innerHTML=products.length?products.map(p=>`<tr><td>${p.imageUrl?`<img class="thumb" src="${esc(normalizeImageUrl(p.imageUrl))}" alt="">`:"—"}</td><td>${esc(p.name||"")}</td><td>${p.price===null||p.price===undefined?"—":esc(p.priceLabel||moneyText(p.price))}</td><td>${(p.published===true||p.status==="published")?"Published":"Hidden"}</td><td><div class="row-actions"><button class="secondary" onclick="editProduct('${p.id}')">Edit</button><button class="danger" onclick="deleteProduct('${p.id}')">Delete</button></div></td></tr>`).join(""):'<tr><td colspan="5">No products yet.</td></tr>';
+ }catch(e){$("productRows").innerHTML=`<tr><td colspan="5">Failed to load products: ${esc(friendly(e))}</td></tr>`;}
+}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+window.editProduct=id=>{const p=products.find(x=>x.id===id);if(!p)return;$("editId").value=id;$("pName").value=p.name||"";$("pPrice").value=p.price??"";$("pCategory").value=p.category||"";$("pImage").value=normalizeImageUrl(p.imageUrl||"");$("pDescription").value=p.description||"";renderAdditionalImageInputs(p.additionalImages||(p.images||[]).filter(u=>u!==p.imageUrl));previewMainImage();$("pPublished").checked=p.published===true || p.status==="published";$("formTitle").textContent="Edit Product";showPage("newPost");};
+window.deleteProduct=async id=>{const p=products.find(x=>x.id===id);if(!p||!confirm(`“${p.name}” Delete this product?`))return;try{await db.collection("products").doc(id).delete();await writeHistory("Delete",p.name,id);await loadProducts();await loadHistory();toast("Product deleted successfully.");}catch(e){alert("Delete failed: "+friendly(e));}};
+async function loadHistory(){try{const snap=await db.collection("postHistory").orderBy("createdAt","desc").limit(200).get();$("historyRows").innerHTML=snap.empty?'<tr><td colspan="5">No history yet.</td></tr>':snap.docs.map(d=>{const x=d.data(),dt=x.createdAt?.toDate?.();return `<tr><td>${dt?dt.toLocaleString("en-GB"):"—"}</td><td>${esc(x.action)}</td><td>${esc(x.productName)}</td><td>${esc(x.productId)}</td><td><button class="danger" onclick="deleteHistoryItem('${d.id}')">Delete</button></td></tr>`}).join("");}catch(e){$("historyRows").innerHTML=`<tr><td colspan="5">${esc(friendly(e))}</td></tr>`;}}
+window.deleteHistoryItem=async id=>{if(!confirm("Delete this history record?"))return;try{await db.collection("postHistory").doc(id).delete();await loadHistory();toast("History record deleted successfully.");}catch(e){alert(friendly(e));}};
+$("clearHistory").onclick=async()=>{if(!confirm("Delete all history records? This cannot be undone."))return;try{const snap=await db.collection("postHistory").get();for(let i=0;i<snap.docs.length;i+=450){const batch=db.batch();snap.docs.slice(i,i+450).forEach(d=>batch.delete(d.ref));await batch.commit();}await loadHistory();message("globalMsg","All history records deleted.","success");}catch(e){message("globalMsg",friendly(e),"error");}};
+async function loadStats(){try{const [v,u,vis,w]=await Promise.all([db.collection("productViews").get(),db.collection("users").get(),db.collection("siteVisits").get(),db.collection("wishlists").get()]);let total=0,visitors=0,wishes=0;v.docs.forEach(d=>total+=Number(d.data().count||0));vis.docs.forEach(d=>visitors+=Number(d.data().count||0));const wishSnaps=await Promise.all(w.docs.map(d=>db.collection("wishlists").doc(d.id).collection("items").get()));wishSnaps.forEach(s=>wishes+=s.size);$("viewCount").textContent=total.toLocaleString("bn-BD");$("userCount").textContent=u.size.toLocaleString("bn-BD");$("visitorCount").textContent=visitors.toLocaleString("bn-BD");$("wishlistCount").textContent=wishes.toLocaleString("bn-BD");$("customerRows").innerHTML=u.empty?'<tr><td colspan="4">No customers</td></tr>':u.docs.map(d=>{const x=d.data();return `<tr><td>${esc(x.displayName||x.name||"—")}</td><td>${esc(x.email||"—")}</td><td>${esc(x.phone||"—")}</td><td>${Number(x.wishlistCount||0).toLocaleString("bn-BD")}</td></tr>`}).join("");}catch(e){console.warn("Stats:",e.message);}}
+
+async function loadUsers(){
+ try{
+  const snap=await db.collection("users").get();
+  const docs=snap.docs.sort((a,b)=>{
+   const ta=a.data().createdAt?.toMillis?.()||0, tb=b.data().createdAt?.toMillis?.()||0;
+   return tb-ta;
+  });
+  $("userRows").innerHTML=docs.length?docs.map(d=>{
+   const x=d.data(),dt=x.createdAt?.toDate?.();
+   const name=x.displayName||x.name||"—", email=x.email||"—", phone=x.phone||"";
+   const disabled=x.disabled===true;
+   return `<tr><td>${esc(name)}</td><td>${esc(email)}</td><td>${esc(phone||"—")}</td><td>${dt?dt.toLocaleString("en-GB"):"—"}</td><td><span class="status-pill ${disabled?"disabled":"enabled"}">${disabled?"Disabled":"Active"}</span></td><td><div class="row-actions"><button onclick="selectNotifyUser('${d.id}')">Notify</button><button class="secondary" onclick="toggleUserDisabled('${d.id}',${!disabled})">${disabled?"Enable":"Disable"}</button><button class="danger" onclick="deleteUserAccount('${d.id}','${encodeURIComponent(name)}')">Delete</button>${phone?`<button class="secondary" onclick="openUserWhatsApp('${encodeURIComponent(phone)}','${encodeURIComponent(name)}')">WhatsApp</button>`:""}${email!=="—"?`<button class="secondary" onclick="emailUser('${encodeURIComponent(email)}')">Email</button>`:""}</div></td></tr>`;
+  }).join(""):'<tr><td colspan="6">No registered users found.</td></tr>';
+  $("userCount").textContent=docs.length.toLocaleString("en-US");
+ }catch(e){
+  $("userRows").innerHTML=`<tr><td colspan="6">${esc(friendly(e))}</td></tr>`;
+  message("usersMsg","Could not load users. Check Firestore rules and the users collection: "+friendly(e),"error");
+ }
+}
+window.selectNotifyUser=id=>{$("notifyUserId").value=id;message("usersMsg","User selected. Write a notification below.","success");};
+window.openUserWhatsApp=(phone,name)=>{
+ const p=decodeURIComponent(phone).replace(/\D/g,"");
+ const normalized=p.startsWith("0")?"88"+p:p;
+ const n=decodeURIComponent(name);
+ const text=encodeURIComponent("Hello "+n+",\n\nThank you for registering with Rashel Shop BD. If you need any product information, please contact us.");
+ window.open("https://wa.me/"+normalized+"?text="+text,"_blank","noopener");
+};
+window.emailUser=email=>{window.location.href="mailto:"+decodeURIComponent(email);};
+$("refreshUsers").onclick=loadUsers;
+window.toggleUserDisabled=async(uid,disabled)=>{const action=disabled?"disable":"enable";if(!confirm(`Are you sure you want to ${action} this account?`))return;try{await runCallable("adminSetUserDisabled",{uid,disabled});message("usersMsg",disabled?"User account disabled successfully.":"User account enabled successfully.","success");await loadUsers();}catch(e){message("usersMsg","Account update failed: "+friendly(e),"error");}};
+window.deleteUserAccount=async(uid,encodedName)=>{const name=decodeURIComponent(encodedName);if(!confirm(`Permanently delete ${name}'s Firebase account? Their orders will be kept.`))return;try{await runCallable("adminDeleteUser",{uid});message("usersMsg","User account deleted successfully.","success");await loadUsers();await loadStats();}catch(e){message("usersMsg","Account deletion failed: "+friendly(e),"error");}};
+$("sendNotification").onclick=async()=>{
+ const uid=$("notifyUserId").value.trim(),title=$("notifyTitle").value.trim(),body=$("notifyMessage").value.trim();
+ if(!uid){message("notifyMsg","Select a user first.","error");return;}
+ if(!title||!body){message("notifyMsg","Enter both notification title and message.","error");return;}
+ try{
+  await db.collection("notifications").add({uid,title, message:body,read:false,createdAt:firebase.firestore.FieldValue.serverTimestamp(),sentBy:auth.currentUser.uid});
+  $("notifyTitle").value="";$("notifyMessage").value="";
+  message("notifyMsg","Notification saved. The website must display this notification for the customer to see it.","success");
+ }catch(e){message("notifyMsg","Notification failed: "+friendly(e),"error");}
+};
+
+async function loadOrders(){try{const s=await db.collection("orders").orderBy("createdAt","desc").limit(200).get();const docs=s.docs;const pending=docs.filter(d=>(d.data().status||"Pending")==="Pending").length;const approved=docs.filter(d=>["Accepted","Processing","Shipped","Delivered"].includes(d.data().status)).length;$("orderCount").textContent=docs.length;$("pendingOrderCount").textContent=pending;$("approvedOrderCount").textContent=approved;$("orderBadge").textContent=pending;$("orderBadge").classList.toggle("hidden",!pending);$("orderRows").innerHTML=docs.length?docs.map(d=>{const x=d.data(),dt=x.createdAt?.toDate?.(),prod=products.find(p=>p.name===x.productName),pic=normalizeImageUrl(x.productImage||prod?.imageUrl);return `<tr><td>${dt?dt.toLocaleString("en-GB"):"—"}</td><td>${esc(x.customerName||"")}<br>${esc(x.phone||"")}</td><td>${pic?`<img class="thumb" src="${esc(pic)}" alt="Product">`:"—"}</td><td>${esc(x.productName||"")}</td><td>${esc(x.quantityDozen||"")}</td><td>${esc(x.color||"")}</td><td><select onchange="updateOrderStatus('${d.id}',this.value)"><option ${x.status==='Pending'?'selected':''}>Pending</option><option ${x.status==='Accepted'?'selected':''}>Accepted</option><option ${x.status==='Processing'?'selected':''}>Processing</option><option ${x.status==='Shipped'?'selected':''}>Shipped</option><option ${x.status==='Delivered'?'selected':''}>Delivered</option><option ${x.status==='Rejected'?'selected':''}>Rejected</option></select></td><td><button class="danger" onclick="deleteOrder('${d.id}')">Delete</button></td></tr>`}).join(""):'<tr><td colspan="8">No orders yet</td></tr>';}catch(e){$("orderRows").innerHTML=`<tr><td colspan="8">${esc(friendly(e))}</td></tr>`;}}
+$("refreshOrders").onclick=loadOrders;
+window.updateOrderStatus=async(id,status)=>{try{await db.collection("orders").doc(id).update({status,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});await loadOrders();toast("Order status updated successfully.");}catch(e){alert(friendly(e));}};
+window.deleteOrder=async(id)=>{if(!confirm("Delete this order?"))return;try{await db.collection("orders").doc(id).delete();await loadOrders();toast("Order deleted successfully.");}catch(e){alert(friendly(e));}};
+const FACTORY_DEFAULTS={addressTitle:"আমাদের কারখানার ঠিকানা",address:"সুরিটোলা, মডেল হাইস্কুলের পেছনের গলিতে, ৩৯/ লুৎফুর রহমান লেন, সুরিটোলা, বংশাল, ঢাকা–১১০০",factoryTitle:"আমাদের নিজস্ব কারখানায় আকর্ষণীয় ডিজাইনের জুতা তৈরি করা হয়।",factoryText:"অভিজ্ঞ কারিগরদের দিয়ে সম্পূর্ণ হাতে তৈরি করা হয়।",wholesale:"শুধুমাত্র পাইকারি জুতা বিক্রি করা হয়। · ১ ডজন = ১২ জোড়া · খুচরা বিক্রি করা হয় না"};
+let aboutImageUrls=[];
+function renderAboutPhotoPreview(){const root=$("aboutPhotoPreview");if(!root)return;root.innerHTML=aboutImageUrls.map((url,i)=>`<div style="position:relative"><img src="${esc(url)}" alt="Factory photo ${i+1}"><button type="button" class="danger" data-about-photo-remove="${i}" style="padding:4px 7px;margin-left:4px">×</button></div>`).join("");$("aboutImages").value=aboutImageUrls.join("\n");}
+$("aboutPhotoFiles").addEventListener("change",async e=>{const files=[...e.target.files];if(!files.length)return;const invalid=files.find(f=>!/^image\/(jpeg|png|webp)$/.test(f.type));if(invalid){message("aboutMsg","শুধু JPG, PNG অথবা WebP ছবি আপলোড করা যাবে।","error");e.target.value="";return;}const picker=e.target;picker.disabled=true;try{for(let i=0;i<files.length;i++){message("aboutMsg",`কারখানার ছবি আপলোড হচ্ছে ${i+1}/${files.length}...`);aboutImageUrls.push(await uploadGoogleDriveFile(files[i]));renderAboutPhotoPreview();}message("aboutMsg","কারখানার ছবি আপলোড হয়েছে। এখন Save Factory Information চাপুন।","success");}catch(err){message("aboutMsg","ছবি আপলোড হয়নি: "+friendly(err),"error");}finally{picker.disabled=false;picker.value="";}});
+$("aboutPhotoPreview").addEventListener("click",e=>{const b=e.target.closest("[data-about-photo-remove]");if(!b)return;aboutImageUrls.splice(Number(b.dataset.aboutPhotoRemove),1);renderAboutPhotoPreview();});
+async function loadAbout(){try{
+ const [publicSnap,legacySnap]=await Promise.all([db.collection("settings").doc("public").get(),db.collection("content").doc("about").get()]);
+ const legacy=legacySnap.exists?legacySnap.data():{},pub=publicSnap.exists?publicSnap.data():{};
+ const x={...legacy,...(pub.factory||{})};
+ $("factoryAddressTitle").value=x.addressTitle??FACTORY_DEFAULTS.addressTitle;
+ $("factoryAddress").value=x.address??FACTORY_DEFAULTS.address;
+ $("factoryTitle").value=x.factoryTitle??FACTORY_DEFAULTS.factoryTitle;
+ $("factoryText").value=x.factoryText??FACTORY_DEFAULTS.factoryText;
+ $("factoryWholesale").value=x.wholesale??FACTORY_DEFAULTS.wholesale;$("factoryExtra1").value=x.extra1||"তার সম্পর্কে যে কোন তথ্য জানতে আমাদের সঙ্গে যোগাযোগ করুন";$("factoryExtra2").value=x.extra2||"";
+ $("showFactoryAddress").checked=x.showAddress!==false;
+ $("showFactoryInfo").checked=x.showFactoryInfo!==false;
+ $("showFactoryWholesale").checked=x.showWholesale!==false;
+ $("aboutTitle").value=x.title||"";$("aboutText").value=x.text||"";
+ aboutImageUrls=(x.images||[]).map(normalizeImageUrl).filter(Boolean);renderAboutPhotoPreview();$("aboutPublic").checked=x.published!==false;
+ }catch(e){message("aboutMsg",friendly(e),"error");}}
+$("saveAbout").onclick=async()=>{try{
+ const factory={addressTitle:$("factoryAddressTitle").value.trim(),address:$("factoryAddress").value.trim(),factoryTitle:$("factoryTitle").value.trim(),factoryText:$("factoryText").value.trim(),wholesale:$("factoryWholesale").value.trim(),extra1:$("factoryExtra1").value.trim(),extra2:$("factoryExtra2").value.trim(),showAddress:$("showFactoryAddress").checked,showFactoryInfo:$("showFactoryInfo").checked,showWholesale:$("showFactoryWholesale").checked,images:aboutImageUrls.map(normalizeImageUrl).filter(Boolean),published:$("aboutPublic").checked,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+ await db.collection("settings").doc("public").set({factory,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+ message("aboutMsg","Factory information saved. The live website footer will use these settings.","success");
+ }catch(e){message("aboutMsg",friendly(e),"error");}};
+$("deleteAbout").onclick=async()=>{if(!confirm("Restore the original factory information?"))return;try{
+ await db.collection("settings").doc("public").set({factory:{...FACTORY_DEFAULTS,images:[],published:true,updatedAt:firebase.firestore.FieldValue.serverTimestamp()}},{merge:true});
+ await loadAbout();message("aboutMsg","Factory information restored to the original defaults.","success");
+ }catch(e){message("aboutMsg",friendly(e),"error");}};
+// Keep exactly five ad slots to match the five containers in the Blogger theme.
+const AD_SLOT_IDS=["code_slot_1","code_slot_2","code_slot_3","code_slot_4","code_slot_5"];
+const AD_SLOT_INFO=[
+ {title:"Ad Slot 1 — Top / Hero Banner",where:"Website position: Top banner area, immediately below the hero banner."},
+ {title:"Ad Slot 2 — Category & Product Gap",where:"Website position: Between the category section and product listings."},
+ {title:"Ad Slot 3 — Product Detail Banner",where:"Website position: Product detail area; the theme slot is shared across product pages."},
+ {title:"Ad Slot 4 — Extra Banner",where:"Website position: Additional homepage banner area."},
+ {title:"Ad Slot 5 — Bottom Banner",where:"Website position: Bottom area, above the footer."}
+];
+function renderAdSlots(){const root=$("adSlots");root.innerHTML=AD_SLOT_IDS.map((id,i)=>`<div class="ad-slot"><label>${AD_SLOT_INFO[i].title}</label><p class="muted">${AD_SLOT_INFO[i].where}</p><textarea id="adCode${i+1}" placeholder="Paste ad network code here"></textarea><div class="actions"><button onclick="saveAdSlot(${i+1})">Save Slot ${i+1}</button><button class="danger" onclick="clearAdSlot(${i+1})">Delete</button></div></div>`).join("");}
+async function loadAds(){renderAdSlots();try{const snaps=await Promise.all(AD_SLOT_IDS.map(id=>db.collection("ads").doc(id).get()));snaps.forEach((d,i)=>{$("adCode"+(i+1)).value=d.exists?(d.data().html||""):"";});}catch(e){message("adMsg",friendly(e),"error");}}
+async function loadHeroBanner(){try{const d=await db.collection("ads").doc("hero_admin").get(),x=d.exists?d.data():{};$("heroImageUrl").value=x.imageUrl||"";$("heroHeadline").value=x.title||"";$("heroSubtitle").value=x.subtitle||"";renderSettingPreview("heroImageUrl","heroImagePreview");}catch(e){message("heroMsg",friendly(e),"error");}}
+$("heroImageUrl").addEventListener("input",()=>renderSettingPreview("heroImageUrl","heroImagePreview"));
+$("heroImageFile").addEventListener("change",async e=>{const f=e.target.files?.[0];if(!f)return;const b=e.target;b.disabled=true;try{$("heroImageUrl").value=await uploadGoogleDriveFile(f);renderSettingPreview("heroImageUrl","heroImagePreview");message("heroMsg","Hero image saved to Google Drive. Save Hero Banner to publish it.","success");}catch(err){message("heroMsg",friendly(err),"error");}finally{b.disabled=false;b.value="";}});
+$("saveHeroBanner").onclick=async()=>{const b=$("saveHeroBanner");b.disabled=true;try{const data={type:"hero",active:true,title:$("heroHeadline").value.trim(),subtitle:$("heroSubtitle").value.trim(),imageUrl:$("heroImageUrl").value.trim(),badge:"নতুন জুতা কালেকশন",btnText:"কেনাকাটা শুরু করুন",link:"#/shop",c1:"#1b1140",c2:"#5b2fb5",accent:"#fbbf24",productIds:[],updatedAt:firebase.firestore.FieldValue.serverTimestamp()};await db.collection("ads").doc("hero_admin").set(data,{merge:true});message("heroMsg","Hero banner saved and published.","success");}catch(e){message("heroMsg",friendly(e),"error");}finally{b.disabled=false;}};
+$("deleteHeroBanner").onclick=async()=>{if(!confirm("Delete the custom hero banner? The website default banner will be shown."))return;try{await db.collection("ads").doc("hero_admin").delete();$("heroImageUrl").value="";$("heroHeadline").value="";$("heroSubtitle").value="";renderSettingPreview("heroImageUrl","heroImagePreview");message("heroMsg","Custom hero banner deleted.","success");}catch(e){message("heroMsg",friendly(e),"error");}};
+window.saveAdSlot=async n=>{if(!Number.isInteger(n)||n<1||n>5)return;const html=$("adCode"+n).value.trim();try{await db.collection("ads").doc(AD_SLOT_IDS[n-1]).set({html,active:!!html,placement:["top","middle","custom-one","custom-two","bottom"][n-1],type:"html",updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});message("adMsg","Ad code saved successfully.","success");}catch(e){message("adMsg",friendly(e),"error");}};
+window.clearAdSlot=async n=>{if(!Number.isInteger(n)||n<1||n>5)return;if(!confirm("Delete this ad slot code?"))return;try{await db.collection("ads").doc(AD_SLOT_IDS[n-1]).delete();$("adCode"+n).value="";message("adMsg","Ad slot deleted.","success");}catch(e){message("adMsg",friendly(e),"error");}};
+ function refreshCategoryList(){syncCategoryDatalist();}
+ async function loadSettings(){try{const d=await db.collection("settings").doc("public").get();const x=d.exists?d.data():{};$("sSiteName").value=x.siteName||"RASHEL SHOP BD";const oldCategoryNames=["দুই ফিতা স্যান্ডেল","এক ফিতা স্যান্ডেল","স্লিপার","জুতা","অন্যান্য"];const savedCats=Array.isArray(x.categories)?x.categories:[];const isOldDefaults=savedCats.length===5&&oldCategoryNames.every(n=>savedCats.some(c=>c.name===n));categoryItems=savedCats.length&&!isOldDefaults?savedCats.map((c,i)=>({id:c.id||`category-${i+1}`,name:c.name||"",icon:c.icon||"📦",imageUrl:c.imageUrl||c.image||""})):defaultCategories();if(isOldDefaults)await db.collection("settings").doc("public").set({categories:categoryItems,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});categoryDrafts=[{id:"",name:"",icon:"📦",imageUrl:"",editId:""}];renderCategoryEditor();renderSavedCategories();$("sLogo").value=x.logoUrl||x.logo||"";$("sAdminLogo").value=x.adminLogoUrl||"";renderSettingPreview("sLogo","sLogoPreview");renderSettingPreview("sAdminLogo","sAdminLogoPreviewBox");$("adminLogoPreview").src=x.adminLogoUrl||"";$("adminLogoPreview").classList.toggle("hidden",!x.adminLogoUrl);$("sVisibility").value=x.siteVisibility||"public";$("sSignup").value=String(x.signupEnabled!==false);$("sPhone").value=x.phone||x.whatsapp||"01814119555";$("sBkash").value=x.bkash||"01814119555";$("sNagad").value=x.nagad||"01814119555";}catch(e){message("settingsMsg",friendly(e),"error");}}
+ $("saveSettings").onclick=async()=>{try{await db.collection("settings").doc("public").set({siteName:$("sSiteName").value.trim(),logoUrl:$("sLogo").value.trim(),adminLogoUrl:$("sAdminLogo").value.trim(),siteVisibility:$("sVisibility").value,signupEnabled:$("sSignup").value==="true",phone:$("sPhone").value.trim(),whatsapp:$("sPhone").value.trim(),bkash:$("sBkash").value.trim(),nagad:$("sNagad").value.trim(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});renderSavedCategories();$("adminLogoPreview").src=$("sAdminLogo").value.trim();$("adminLogoPreview").classList.toggle("hidden",!$("sAdminLogo").value.trim());message("settingsMsg","Settings saved successfully.","success");}catch(e){message("settingsMsg","Save failed: "+friendly(e),"error");}};
+
+
+function renderOrderFormEditor(){
+ const root=$("orderFieldEditor"); if(!root)return;
+ root.innerHTML=orderFormFields.map((f,i)=>`<div class="category-item" data-order-field="${i}"><div class="category-item-head"><b>${i+1}. ${esc(f.label||"New Field")}</b><div class="actions"><button type="button" class="secondary" data-order-field-up="${i}" ${i===0?"disabled":""}>↑</button><button type="button" class="secondary" data-order-field-down="${i}" ${i===orderFormFields.length-1?"disabled":""}>↓</button><button type="button" class="danger" data-order-field-delete="${i}">Delete</button></div></div><div class="category-item-grid"><div><label>Field Name / Label</label><input data-order-field-prop="label" data-index="${i}" value="${esc(f.label||"")}" placeholder="যেমন: দোকানের নাম"></div><div><label>Input Type</label><select data-order-field-prop="type" data-index="${i}"><option value="text" ${f.type==="text"?"selected":""}>Text</option><option value="tel" ${f.type==="tel"?"selected":""}>Phone</option><option value="number" ${f.type==="number"?"selected":""}>Number</option><option value="select" ${f.type==="select"?"selected":""}>Dropdown / Options</option><option value="textarea" ${f.type==="textarea"?"selected":""}>Long Text / Address</option></select></div></div><label>Dropdown Options (one option per line; used for Select fields)</label><textarea data-order-field-prop="optionsText" data-index="${i}" placeholder="Option 1&#10;Option 2">${esc((Array.isArray(f.options)?f.options:[]).join("\n"))}</textarea><div class="actions"><label class="check-label"><input type="checkbox" data-order-field-prop="required" data-index="${i}" ${f.required?"checked":""}> Required</label><label class="check-label"><input type="checkbox" data-order-field-prop="enabled" data-index="${i}" ${f.enabled!==false?"checked":""}> Show on form</label></div><div class="muted">Field key: ${esc(f.key||"custom")}</div></div>`).join("")||'<div class="category-item muted">No fields. Add a field to begin.</div>';
+ renderOrderFormPreview();
+}
+function renderOrderColorEditor(){const root=$("orderColorEditor");if(!root)return;root.innerHTML=orderFormColors.map((c,i)=>`<div class="category-item"><div class="category-item-grid"><div><label>Color Name</label><input data-order-color-name="${i}" value="${esc(c.name||"")}" placeholder="যেমন: জলপাই"></div><div><label>Color Code</label><div class="grid" style="grid-template-columns:65px 1fr;gap:7px"><input type="color" data-order-color-hex="${i}" value="${/^#[0-9a-f]{6}$/i.test(c.hex||"")?c.hex:"#000000"}" style="height:43px;padding:4px"><input data-order-color-hex-text="${i}" value="${esc(c.hex||"")}" placeholder="#000000"></div></div></div><div class="actions"><button type="button" class="danger" data-order-color-delete="${i}">Delete Color</button></div></div>`).join("")||'<div class="category-item muted">No colors added yet.</div>';}
+function renderOrderFormPreview(){const root=$("orderFormPreview");if(!root)return;const fields=orderFormFields.filter(f=>f.enabled!==false);root.innerHTML=fields.map(f=>`<label>${esc(f.label||"Field")}${f.required?" *":""}</label>${f.type==="textarea"?'<textarea disabled placeholder="এখানে লিখুন"></textarea>':f.type==="select"?`<select disabled>${(Array.isArray(f.options)&&f.options.length?f.options:orderFormColors.map(c=>c.name)).map(c=>`<option>${esc(c)}</option>`).join("")}</select>`:`<input disabled placeholder="${esc(f.label||"এখানে লিখুন")}" ${f.type==="number"?'type="number"':f.type==="tel"?'type="tel"':'type="text'}>`}`).join("")||'<span class="muted">No visible fields selected.</span>';if(orderFormColors.length)root.innerHTML+=`<p class="muted">রঙের অপশন: ${orderFormColors.map(c=>esc(c.name)).join(", ")}</p>`;}
+async function loadOrderForm(){try{const d=await db.collection("settings").doc("public").get();const cfg=d.exists?(d.data().orderForm||{}):{};orderFormFields=Array.isArray(cfg.fields)?cfg.fields.map(f=>({...f})):DEFAULT_ORDER_FIELDS.map(f=>({...f}));const oldColorNames=["কালো","সাদা","বাদামি","খয়েরি","নীল","লাল","মেরুন","ধূসর","সবুজ","মিক্স কালার"];const savedColors=Array.isArray(cfg.colors)?cfg.colors:[];const isOldColors=savedColors.length===10&&oldColorNames.every(n=>savedColors.some(c=>c.name===n));orderFormColors=savedColors.length&&!isOldColors?savedColors.map(c=>({...c})):DEFAULT_ORDER_COLORS.map(c=>({...c}));if(isOldColors)await db.collection("settings").doc("public").set({orderForm:{...cfg,colors:orderFormColors,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});renderOrderFormEditor();renderOrderColorEditor();}catch(e){message("orderFormMsg",friendly(e),"error");}}
+$("addOrderField").onclick=()=>{const n=orderFormFields.length+1;orderFormFields.push({key:"custom_"+Date.now().toString(36),label:"New Field "+n,type:"text",required:false,enabled:true});renderOrderFormEditor();};
+$("orderFieldEditor").addEventListener("input",e=>{const el=e.target;if(!el.dataset.orderFieldProp)return;const i=Number(el.dataset.index),k=el.dataset.orderFieldProp;if(!orderFormFields[i])return;orderFormFields[i][k]=el.type==="checkbox"?el.checked:el.value;if(k==="optionsText")orderFormFields[i].options=el.value.split(/\r?\n/).map(v=>v.trim()).filter(Boolean);if(k==="label"||k==="optionsText")renderOrderFormPreview();});
+$("orderFieldEditor").addEventListener("change",e=>{const el=e.target;if(!el.dataset.orderFieldProp)return;const i=Number(el.dataset.index),k=el.dataset.orderFieldProp;if(!orderFormFields[i])return;orderFormFields[i][k]=el.type==="checkbox"?el.checked:el.value;if(k==="optionsText")orderFormFields[i].options=el.value.split(/\r?\n/).map(v=>v.trim()).filter(Boolean);renderOrderFormPreview();});
+$("orderFieldEditor").addEventListener("click",e=>{const up=e.target.closest("[data-order-field-up]"),down=e.target.closest("[data-order-field-down]"),del=e.target.closest("[data-order-field-delete]");if(up||down){const i=Number((up||down).dataset.orderFieldUp??(up||down).dataset.orderFieldDown),j=up?i-1:i+1;if(j<0||j>=orderFormFields.length)return;[orderFormFields[i],orderFormFields[j]]=[orderFormFields[j],orderFormFields[i]];renderOrderFormEditor();return;}if(del){const i=Number(del.dataset.orderFieldDelete);if(!confirm("Delete this order form field?"))return;orderFormFields.splice(i,1);renderOrderFormEditor();}});
+$("addOrderColor").onclick=()=>{orderFormColors.push({name:"New Color",hex:"#808080"});renderOrderColorEditor();renderOrderFormPreview();};
+$("orderColorEditor").addEventListener("input",e=>{const el=e.target;let i,k;if(el.dataset.orderColorName!==undefined){i=Number(el.dataset.orderColorName);k="name";}else if(el.dataset.orderColorHex!==undefined){i=Number(el.dataset.orderColorHex);k="hex";const text=$("orderColorEditor").querySelector(`[data-order-color-hex-text="${i}"]`);if(text)text.value=el.value;}else if(el.dataset.orderColorHexText!==undefined){i=Number(el.dataset.orderColorHexText);k="hex";}else return;if(orderFormColors[i])orderFormColors[i][k]=el.value;renderOrderFormPreview();});
+$("orderColorEditor").addEventListener("click",e=>{const b=e.target.closest("[data-order-color-delete]");if(!b)return;orderFormColors.splice(Number(b.dataset.orderColorDelete),1);renderOrderColorEditor();renderOrderFormPreview();});
+$("saveOrderForm").onclick=async()=>{const b=$("saveOrderForm");b.disabled=true;try{const fields=orderFormFields.map((f,i)=>({...f,key:f.key||("custom_"+(i+1)),label:String(f.label||"").trim(),options:Array.isArray(f.options)?f.options:(f.optionsText||"").split(/\r?\n/).map(v=>v.trim()).filter(Boolean)}));const colors=orderFormColors.map(c=>({name:String(c.name||"").trim(),hex:String(c.hex||"").trim()}));await db.collection("settings").doc("public").set({orderForm:{fields,colors,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});orderFormFields=fields;orderFormColors=colors;renderOrderFormEditor();renderOrderColorEditor();message("orderFormMsg","Order form settings saved successfully. The live website form will use these settings.","success");}catch(e){message("orderFormMsg","Save failed: "+friendly(e),"error");}finally{b.disabled=false;}};
+$("resetOrderForm").onclick=()=>{if(!confirm("Restore the default order form fields and colors? Save to apply."))return;orderFormFields=DEFAULT_ORDER_FIELDS.map(f=>({...f}));orderFormColors=DEFAULT_ORDER_COLORS.map(c=>({...c}));renderOrderFormEditor();renderOrderColorEditor();};
+
+ async function loadSocial(){try{const d=await db.collection("settings").doc("public").get();const x=d.exists?d.data():{};$("socialFacebook").value=x.facebook||"https://www.facebook.com/rashelshopbd";$("socialFacebookId").value=x.facebookId||"";$("socialTiktok").value=x.tiktok||"https://www.tiktok.com/@rashelshopbd";$("socialYoutube").value=x.youtube||"";$("socialTelegram").value=x.telegram||"";$("socialEmail").value=x.email||"rashelshopbd24@gmail.com";$("socialWhatsapp").value=x.whatsapp||x.phone||"01814119555";}catch(e){message("socialMsg",friendly(e),"error");}}
+ $("sPhone").addEventListener("input",()=>{$("socialWhatsapp").value=$("sPhone").value;});$("socialWhatsapp").addEventListener("input",()=>{$("sPhone").value=$("socialWhatsapp").value;});
+ $("saveSocial").onclick=async()=>{const b=$("saveSocial");b.disabled=true;message("socialMsg","Saving...","notice");try{const wa=$("socialWhatsapp").value.trim();await db.collection("settings").doc("public").set({facebook:$("socialFacebook").value.trim(),facebookId:$("socialFacebookId").value.trim(),tiktok:$("socialTiktok").value.trim(),youtube:$("socialYoutube").value.trim(),telegram:$("socialTelegram").value.trim(),email:$("socialEmail").value.trim(),whatsapp:wa,phone:wa,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});$("sPhone").value=wa;message("socialMsg","Social media settings saved successfully!","success");}catch(e){message("socialMsg","Save failed: "+friendly(e),"error");}finally{b.disabled=false;}};
+
+async function loadChats(){try{const snap=await db.collection("chats").orderBy("updatedAt","desc").get();chatCache=snap.docs.map(d=>({uid:d.id,...d.data()}));renderChatUsers();if(selectedChatUid&&chatCache.some(c=>c.uid===selectedChatUid))openChatConversation(selectedChatUid);}catch(e){$("chatUsers").innerHTML=`<p class="muted">Could not load chats: ${esc(friendly(e))}</p>`;}}
+function renderChatUsers(){const unread=chatCache.reduce((n,c)=>n+Number(c.unreadAdmin||0),0);$("chatBadge").textContent=unread;$("chatBadge").classList.toggle("hidden",!unread);$("chatUsers").innerHTML=chatCache.length?chatCache.map(c=>`<div class="chat-user ${c.uid===selectedChatUid?"active":""}" onclick="openChatConversation('${c.uid}')"><b>${esc(c.name||"Customer")}</b><small>${esc(c.phone||c.uid)} · ${esc(c.lastMsg||"No messages")}</small>${c.unreadAdmin?`<span class="nav-badge">${c.unreadAdmin} new</span>`:""}</div>`).join(""):'<p class="muted" style="padding:12px">No customer chats yet.</p>';}
+window.openChatConversation=async uid=>{selectedChatUid=uid;renderChatUsers();const c=chatCache.find(x=>x.uid===uid)||{};$("chatHeader").textContent=(c.name||"Customer")+" · "+(c.phone||uid);if(selectedChatUnsub)selectedChatUnsub();const box=$("chatMessages");box.innerHTML='<p class="muted">Loading messages...</p>';selectedChatUnsub=db.collection("chats").doc(uid).collection("messages").orderBy("at","asc").onSnapshot(s=>{box.innerHTML=s.empty?'<p class="muted">No messages yet.</p>':s.docs.map(d=>{const m=d.data();return `<div class="chat-bubble ${m.from==='admin'?"admin":""}">${esc(m.text||"")}</div>`}).join("");box.scrollTop=box.scrollHeight;},e=>{box.textContent="Could not load messages: "+friendly(e);});try{await db.collection("chats").doc(uid).set({unreadAdmin:0},{merge:true});const i=chatCache.findIndex(x=>x.uid===uid);if(i>=0)chatCache[i].unreadAdmin=0;renderChatUsers();}catch(e){}}
+$("deleteChat").onclick=async()=>{if(!selectedChatUid){message("chatMsg","Select a conversation first.","error");return;}if(!confirm("Delete this entire customer conversation and its messages?"))return;const uid=selectedChatUid;try{const ref=db.collection("chats").doc(uid),msgs=await ref.collection("messages").get();for(let i=0;i<msgs.docs.length;i+=450){const batch=db.batch();msgs.docs.slice(i,i+450).forEach(d=>batch.delete(d.ref));await batch.commit();}await ref.delete();if(selectedChatUnsub){selectedChatUnsub();selectedChatUnsub=null;}selectedChatUid=null;$("chatHeader").textContent="Select a conversation";$("chatMessages").innerHTML='<p class="muted">Customer messages will appear here.</p>';await loadChats();message("chatMsg","Conversation deleted.","success");}catch(e){message("chatMsg","Delete failed: "+friendly(e),"error");}};
+$("refreshChats").onclick=loadChats;
+$("chatReplyInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("sendChatReply").click();}});
+$("sendChatReply").onclick=async()=>{const text=$("chatReplyInput").value.trim();if(!selectedChatUid){message("chatMsg","Select a conversation first.","error");return;}if(!text)return;const b=$("sendChatReply");b.disabled=true;try{await db.collection("chats").doc(selectedChatUid).collection("messages").add({from:"admin",text,at:firebase.firestore.FieldValue.serverTimestamp()});await db.collection("chats").doc(selectedChatUid).set({lastMsg:text,lastFrom:"admin",updatedAt:firebase.firestore.FieldValue.serverTimestamp(),unreadAdmin:0},{merge:true});$("chatReplyInput").value="";message("chatMsg","Reply sent successfully!","success");}catch(e){message("chatMsg","Reply failed: "+friendly(e),"error");}finally{b.disabled=false;}};
+
+function startAdminConfigListeners(){if(adminSettingsUnsub)adminSettingsUnsub();if(adminAdsUnsub)adminAdsUnsub();adminSettingsUnsub=db.collection("settings").doc("public").onSnapshot(s=>{if(!s.exists)return;const x=s.data()||{};categoryItems=Array.isArray(x.categories)?x.categories.map((c,i)=>({id:c.id||`category-${i+1}`,name:c.name||"",icon:c.icon||"📦",imageUrl:c.imageUrl||c.image||""})):defaultCategories();renderSavedCategories();if($("pCategory"))syncCategoryDatalist();},e=>console.warn("Admin settings listener",e));adminAdsUnsub=db.collection("ads").onSnapshot(s=>{AD_SLOT_IDS.forEach((id,i)=>{$("adCode"+(i+1)).value=s.docs.find(d=>d.id===id)?.data()?.html||"";});const h=s.docs.find(d=>d.id==="hero_admin")?.data()||{};if($("heroImageUrl")){ $("heroImageUrl").value=h.imageUrl||"";$("heroHeadline").value=h.title||"";$("heroSubtitle").value=h.subtitle||"";renderSettingPreview("heroImageUrl","heroImagePreview");}},e=>console.warn("Admin ads listener",e));}
+function startLiveNotifications(){liveUnsubs.forEach(fn=>fn());liveUnsubs=[];liveKnown={users:null,orders:null,chats:null};
+ const watchAdded=(key,query,tab,make)=>{const unsub=query.onSnapshot(s=>{const ids=new Set(s.docs.map(d=>d.id));if(liveKnown[key]!==null){s.docChanges().forEach(ch=>{if(ch.type==="added"&&!liveKnown[key].has(ch.doc.id)){const ev=make(ch.doc);if(ev){addLiveEvent(ev.type,ev.title,ev.body,tab);if(key==="orders")loadOrders();if(key==="users"){loadUsers();loadStats();}}}});}liveKnown[key]=ids;},e=>console.warn("Live listener "+key,e));liveUnsubs.push(unsub);};
+ watchAdded("users",db.collection("users"),"users",d=>({type:"signup",title:"New Sign Up",body:(d.data().name||d.data().displayName||"A customer")+" registered."}));
+ watchAdded("orders",db.collection("orders").orderBy("createdAt","desc").limit(100),"orders",d=>({type:"order",title:"New Order",body:(d.data().customerName||"Customer")+" ordered "+(d.data().productName||"a product")+"."}));
+ let chatInitial=true;const chatPrev=new Map();const chatUn=db.collection("chats").onSnapshot(s=>{if(chatInitial){s.docs.forEach(d=>chatPrev.set(d.id,Number(d.data().unreadAdmin||0)));chatInitial=false;return;}s.docChanges().forEach(ch=>{if(ch.type==="removed")return;const x=ch.doc.data(),prev=chatPrev.get(ch.doc.id)||0,now=Number(x.unreadAdmin||0);if(now>prev){addLiveEvent("chat","New Chat Message",(x.name||"Customer")+": "+(x.lastMsg||"New message"),"chats");loadChats();}chatPrev.set(ch.doc.id,now);});},e=>console.warn("Live chat listener",e));liveUnsubs.push(chatUn);
+}
+
+</script>
+</body>
+</html>
